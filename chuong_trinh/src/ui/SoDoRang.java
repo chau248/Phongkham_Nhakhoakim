@@ -360,7 +360,7 @@ public class SoDoRang extends JPanel {
             r.setGhiChu(txtGhiChu.getText().trim().isEmpty() ? null : txtGhiChu.getText().trim());
 
             // Gom các cảnh báo
-            String canhBao = r.getMaDichVu() == null ? null : luotKhamService.canhBaoThuThuat(luotKham.getMaLuotKham(), r.getMaDichVu().getMaDichVu());
+            String canhBao = null;
             String thieuDichVu = rangService.canhBaoThieuDichVu(luotKham.getMaLuotKham(), r);
             if (canhBao != null && thieuDichVu != null) {
                 canhBao = canhBao + "\n\n" + thieuDichVu;

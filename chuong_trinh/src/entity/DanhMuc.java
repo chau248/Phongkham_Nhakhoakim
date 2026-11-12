@@ -5,7 +5,7 @@ public enum DanhMuc {
 
     CHUYEN_KHOA("Chuyên khoa", "ChuyenKhoa", "tenChuyenKhoa", 100, "SELECT COUNT(*) FROM dbo.NhanVien WHERE chuyenKhoa = ?"),
     LOAI_DICH_VU("Loại dịch vụ", "LoaiDichVu", "tenLoai", 50,
-            "SELECT (SELECT COUNT(*) FROM dbo.DichVu WHERE loaiDichVu = ?) + (SELECT COUNT(*) FROM dbo.LieuTrinh WHERE loaiDichVu = ?)"),
+            "SELECT (SELECT COUNT(*) FROM dbo.DichVu WHERE loaiDichVu = ?)"),
     PHONG("Phòng", "Phong", "tenPhong", 20,
             "SELECT (SELECT COUNT(*) FROM dbo.CaTruc WHERE phong = ?) + (SELECT COUNT(*) FROM dbo.LichHen WHERE phong = ?)"),
     // Vật liệu và thuốc chỉ là gợi ý

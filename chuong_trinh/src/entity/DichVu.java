@@ -12,7 +12,6 @@ public class DichVu {
     private int thoiGianDuKien; // Thời gian dự kiến
     private String loaiDichVu; // Loại dịch vụ
     private boolean trangThaiHoatDong; // True nếu đang cung cấp
-    private boolean yeuCauLieuTrinh; // True nếu cần theo liệu trình
     private boolean lienQuanImplantCauRang; // True nếu là dịch vụ Implant
     private String moTa; // Mô tả ngắn
     private String donViTinh; // Lần, Răng hoặc Hàm
@@ -21,7 +20,7 @@ public class DichVu {
     }
 
     public DichVu(String maDichVu, String tenDichVu, long gia, int thoiGianDuKien, String loaiDichVu,
-			boolean trangThaiHoatDong, boolean yeuCauLieuTrinh, boolean lienQuanImplantCauRang) {
+			boolean trangThaiHoatDong, boolean lienQuanImplantCauRang) {
 		super();
 		this.maDichVu = maDichVu;
 		this.tenDichVu = tenDichVu;
@@ -29,7 +28,6 @@ public class DichVu {
 		this.thoiGianDuKien = thoiGianDuKien;
 		this.loaiDichVu = loaiDichVu;
 		this.trangThaiHoatDong = trangThaiHoatDong;
-		this.yeuCauLieuTrinh = yeuCauLieuTrinh;
 		this.lienQuanImplantCauRang = lienQuanImplantCauRang;
 	}
 
@@ -79,14 +77,6 @@ public class DichVu {
 
     public void setTrangThaiHoatDong(boolean trangThaiHoatDong) {
         this.trangThaiHoatDong = trangThaiHoatDong;
-    }
-
-    public boolean isYeuCauLieuTrinh() {
-        return yeuCauLieuTrinh;
-    }
-
-    public void setYeuCauLieuTrinh(boolean yeuCauLieuTrinh) {
-        this.yeuCauLieuTrinh = yeuCauLieuTrinh;
     }
 
     public boolean isLienQuanImplantCauRang() {

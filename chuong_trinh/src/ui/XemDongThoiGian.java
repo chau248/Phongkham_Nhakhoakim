@@ -28,7 +28,7 @@ public class XemDongThoiGian extends JPanel {
     private DongThoiGianController dongThoiGianController = new DongThoiGianController();
 
     private TienIch.ChonBenhNhan chonBenhNhan = new TienIch.ChonBenhNhan();
-    private JComboBox<String> cmbLoai = new JComboBox<>(new String[] {TAT_CA, SuKienDieuTri.LOAI_KHAM, SuKienDieuTri.LOAI_LIEU_TRINH,
+    private JComboBox<String> cmbLoai = new JComboBox<>(new String[] {TAT_CA, SuKienDieuTri.LOAI_KHAM,
         SuKienDieuTri.LOAI_TAI_KHAM, SuKienDieuTri.LOAI_DANG_KY});
     private ChonNgay txtTu = new ChonNgay(); // Lọc từ ngày
     private ChonNgay txtDen = new ChonNgay(); // Lọc đến ngày
@@ -36,7 +36,6 @@ public class XemDongThoiGian extends JPanel {
     private JTable tblSuKien = TienIch.taoBang(new String[] {"Ngày giờ", "Loại", "Sự kiện", "Tình trạng"}, new int[] {130, 90, 380, 90},
             "Chọn bệnh nhân rồi bấm Xem để hiện các sự kiện điều trị.");
     private JTextArea txaChiTiet = TienIch.oNhieuDong(5, 60);
-    private JButton btnLieuTrinh = TienIch.nutChinh("Xem liệu trình đang thực hiện");
     private DongThoiGian dongThoiGian; // Dữ liệu đang xem
     private List<SuKienDieuTri> dsHienThi = new ArrayList<>(); // Các sự kiện đang nằm trong bảng
     private BenhNhan benhNhanDangXem;
@@ -53,18 +52,10 @@ public class XemDongThoiGian extends JPanel {
         btnLoc.addActionListener(e -> loc());
         cmbLoai.setFont(TienIch.FONT);
         cmbLoai.addActionListener(e -> loc());
-        txtTu.setToolTipText("dd/MM/yyyy");
-        txtDen.setToolTipText("dd/MM/yyyy");
         txaChiTiet.setEditable(false);
         txaChiTiet.setLineWrap(true);
         txaChiTiet.setWrapStyleWord(true);
         lblTomTat.setFont(TienIch.FONT);
-        btnLieuTrinh.setVisible(false);
-        btnLieuTrinh.addActionListener(e -> {
-            if (benhNhanDangXem != null) {
-                MainApp.doiNoiDung(new QuanLyLieuTrinh(benhNhanDangXem));
-            }
-        });
         tblSuKien.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 hienChiTiet();
@@ -74,7 +65,7 @@ public class XemDongThoiGian extends JPanel {
 
         TienIch.xepManHinh(this, TienIch.tieuDe("Dòng thời gian điều trị"),
                 TienIch.dong(TienIch.nhan("Bệnh nhân"), chonBenhNhan, btnXem),
-                lblTomTat, TienIch.dong(btnLieuTrinh),
+                lblTomTat,
                 TienIch.dong(TienIch.nhan("Loại"), cmbLoai, TienIch.nhan("Từ ngày"), txtTu, TienIch.nhan("đến"), txtDen, btnLoc),
                 TienIch.cuonBang(tblSuKien, 260),
                 TienIch.nhan("Chi tiết sự kiện đang chọn"), TienIch.cuonOChu(txaChiTiet));
@@ -91,7 +82,6 @@ public class XemDongThoiGian extends JPanel {
         TienIch.napBang(tblSuKien, new ArrayList<>());
         lblTomTat.setText(" ");
         txaChiTiet.setText("");
-        btnLieuTrinh.setVisible(false);
     }
 
     // Nạp dữ liệu của bệnh nhân đang chọn
@@ -108,9 +98,6 @@ public class XemDongThoiGian extends JPanel {
                     : TienIch.ngay(dongThoiGian.getLanKhamGanNhat()) + " (" + cachDay(dongThoiGian.getLanKhamGanNhat()) + ")";
             lblTomTat.setText("<html><b>" + bn.getMaBN() + " - " + bn.getHoTen() + "</b> · " + dongThoiGian.getSoLuotKham() + " lượt khám hoàn thành · khám gần nhất: "
                     + gan + " · răng đã nhổ " + dongThoiGian.getSoRangDaNho() + ", đã phục hình " + dongThoiGian.getSoRangImplantCauRang() + "</html>");
-            int soLieuTrinh = dongThoiGian.getSoLieuTrinhDangLam();
-            btnLieuTrinh.setText("Xem liệu trình đang thực hiện (" + soLieuTrinh + ")");
-            btnLieuTrinh.setVisible(soLieuTrinh > 0);
             loc();
         } catch (RuntimeException e) {
             TienIch.baoLoi(e);

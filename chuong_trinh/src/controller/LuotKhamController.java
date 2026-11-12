@@ -18,7 +18,6 @@ import entity.DichVu;
 import entity.HangSo;
 import entity.HoSoBenhAn;
 import entity.LichHen;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.LuotKhamDichVu;
 import entity.NhanVien;
@@ -36,7 +35,6 @@ public class LuotKhamController {
     private NhanVienController nhanVienService = new NhanVienController();
     private LichHenController lichHenService = new LichHenController();
     private CaTrucController caTrucService = new CaTrucController();
-    private LieuTrinhController lieuTrinhService = new LieuTrinhController();
 
     // Lượt khám theo mã
     public LuotKham timTheoMa(String maLuotKham) {
@@ -124,24 +122,6 @@ public class LuotKhamController {
         luotKhamDAO.capNhat(lk);
     }
 
-    // Gắn lượt khám vào một liệu trình đang thực hiện của cùng bệnh nhân
-    public void datLieuTrinh(String maLuotKham, String maLieuTrinh) {
-        LuotKham lk = layLuotKhamDeSua(maLuotKham);
-        if (maLieuTrinh == null) {
-            lk.setMaLieuTrinh(null);
-        } else {
-            LieuTrinh lt = lieuTrinhService.timTheoMa(maLieuTrinh);
-            if (!lt.getMaBN().getMaBN().equals(lk.getMaHoSo().getMaBN().getMaBN())) {
-                throw new NghiepVuException("Liệu trình " + maLieuTrinh + " không phải của bệnh nhân này");
-            }
-            if (!HangSo.LIEU_TRINH_DANG_THUC_HIEN.equals(lt.getTrangThai())) {
-                throw new NghiepVuException("Liệu trình " + maLieuTrinh + " đã " + lt.getTrangThai().toLowerCase() + ", không gắn thêm buổi khám");
-            }
-            lk.setMaLieuTrinh(lt);
-        }
-        luotKhamDAO.capNhat(lk);
-    }
-
     // Các lượt khám của một bệnh nhân
     public List<LuotKham> layTheoBenhNhan(String maBN) {
         return luotKhamDAO.layTheoBenhNhan(maBN);
@@ -221,19 +201,6 @@ public class LuotKhamController {
         if (!luotKhamDAO.xoaDichVu(maLuotKham, maDong)) {
             throw new NghiepVuException("Dịch vụ này không thuộc lượt khám đang sửa");
         }
-    }
-
-    // Cảnh báo (không chặn) khi chọn dịch vụ cần liệu trình; không có thì null
-    public String canhBaoThuThuat(String maLuotKham, String maDichVu) {
-        LuotKham lk = timTheoMa(maLuotKham);
-        DichVu dv = dichVuService.timTheoMa(maDichVu);
-        String maBN = lk.getMaHoSo().getMaBN().getMaBN();
-        List<String> ds = new ArrayList<>();
-        String lieuTrinh = hoSoService.canhBaoLieuTrinh(maBN, dv);
-        if (lieuTrinh != null) {
-            ds.add(lieuTrinh);
-        }
-        return ds.isEmpty() ? null : String.join("\n\n", ds);
     }
 
     // Hoàn tất khám: cần chẩn đoán và ít nhất một dịch vụ

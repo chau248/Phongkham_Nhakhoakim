@@ -79,7 +79,6 @@ public class ChoThanhToan extends JPanel implements MainApp.LamMoiDuoc {
 
         private JTable tblChiTiet = TienIch.taoBang(new String[] {"Dịch vụ", "Răng", "Số lượng", "Đơn giá", "Thành tiền"},
                 new int[] {280, 70, 80, 120, 130}, "Lượt khám chưa ghi dịch vụ nào.");
-        private JTextField txtGiamGia = TienIch.oNhap(12); // Số tiền giảm
         private JTextField txtGhiChu = TienIch.oNhap(40);
         private JLabel lblTongDichVu = TienIch.chuThuong(" ", false);
         private JLabel lblTruocThue = TienIch.chuThuong(" ", false);
@@ -88,47 +87,31 @@ public class ChoThanhToan extends JPanel implements MainApp.LamMoiDuoc {
 
         public LapHoaDon(String maLuotKham) {
             this.maLuotKham = maLuotKham;
-            txtGiamGia.setText("0");
             JButton btnXem = TienIch.nutPhu("Tính lại");
             btnXem.addActionListener(e -> tinh());
-            txtGiamGia.addActionListener(e -> tinh());
             JButton btnLap = TienIch.nutChinh("Lập hóa đơn");
             btnLap.addActionListener(e -> lap());
             lblTong.setForeground(TienIch.MAU_DAM);
             TienIch.xepManHinh(this, TienIch.tieuDe("Lập hóa đơn"),
                     TienIch.chuThuong("Lượt khám " + maLuotKham, true), TienIch.cuonBang(tblChiTiet, 200),
-                    TienIch.the(TienIch.taoForm(new String[] {"Giảm giá (đồng)", "Ghi chú"}, new Component[] {TienIch.dong(txtGiamGia, btnXem), txtGhiChu}),
+                    TienIch.the(TienIch.taoForm(new String[] {"Ghi chú"}, new Component[] {txtGhiChu}),
                             lblTongDichVu, lblTruocThue, lblThue, lblTong, TienIch.dong(btnLap)));
             tinh();
-        }
-
-        // Đọc số tiền giảm giá người dùng gõ
-        private BigDecimal docGiamGia() {
-            String chu = txtGiamGia.getText().trim().replace(".", "").replace(",", "");
-            if (chu.isEmpty()) {
-                return BigDecimal.ZERO;
-            }
-            try {
-                return new BigDecimal(chu);
-            } catch (NumberFormatException e) {
-                throw new dao.NghiepVuException("Giảm giá phải là số tiền (đồng), ví dụ 50000");
-            }
         }
 
         // Tính hóa đơn tạm với giảm giá đang nhập
         private void tinh() {
             try {
-                HoaDon hd = hoaDonController.xemTruoc(maLuotKham, docGiamGia());
+                HoaDon hd = hoaDonController.xemTruoc(maLuotKham);
                 List<String[]> dong = new ArrayList<>();
                 for (ChiTietHoaDon ct : hd.getDsChiTiet()) {
-                    BigDecimal thanhTien = ct.getDonGia().multiply(BigDecimal.valueOf(ct.getSoLuong()));
+                    BigDecimal thanhTien = ct.tinhThanhTien();
                     dong.add(new String[] {ct.getMaDichVu().getTenDichVu(), ct.getSoFDIRang() > 0 ? String.valueOf(ct.getSoFDIRang()) : "", String.valueOf(ct.getSoLuong()),
                         HoaDonController.dinhDangTien(ct.getDonGia()), HoaDonController.dinhDangTien(thanhTien)});
                 }
                 TienIch.napBang(tblChiTiet, dong);
-                BigDecimal tongDichVu = hd.getTongTienDichVu();
-                lblTongDichVu.setText("Cộng tiền dịch vụ: " + HoaDonController.dinhDangTien(tongDichVu) + " đồng");
-                lblTruocThue.setText("Sau giảm giá (trước thuế): " + HoaDonController.dinhDangTien(hd.getTongTienTruocThue()) + " đồng");
+                                lblTongDichVu.setText("Cộng tiền dịch vụ: " + HoaDonController.dinhDangTien(hd.getTongTienDichVu()) + " đồng");
+                lblTruocThue.setText("Trước thuế (đã trừ giảm giá " + HoaDonController.dinhDangTien(hd.getTienGiamGia()) + "): " + HoaDonController.dinhDangTien(hd.getTongTienTruocThue()) + " đồng");
                 lblThue.setText("Thuế VAT " + hd.getPhanTramThue().toPlainString() + "%: "
                         + HoaDonController.dinhDangTien(hd.getTongTien().subtract(hd.getTongTienTruocThue())) + " đồng");
                 lblTong.setText("TỔNG THANH TOÁN: " + HoaDonController.dinhDangTien(hd.getTongTien()) + " đồng");
@@ -140,7 +123,7 @@ public class ChoThanhToan extends JPanel implements MainApp.LamMoiDuoc {
         // Lập hóa đơn
         private void lap() {
             try {
-                HoaDon hd = hoaDonController.lapHoaDon(maLuotKham, docGiamGia(), txtGhiChu.getText());
+                HoaDon hd = hoaDonController.lapHoaDon(maLuotKham, txtGhiChu.getText());
                 TienIch.thongTin("Đã lập hóa đơn " + hd.getMaHoaDon() + ", tổng " + HoaDonController.dinhDangTien(hd.getTongTien()) + " đồng. Chuyển sang thanh toán.");
                 MainApp.thayNoiDung(new ThanhToan(hd.getMaHoaDon()));
             } catch (RuntimeException e) {

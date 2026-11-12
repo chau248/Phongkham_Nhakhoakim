@@ -9,7 +9,7 @@ import entity.DichVu;
 public class DichVuDAO {
 
     static final String[] COT = {"maDichVu", "tenDichVu", "gia", "thoiGianDuKien", "moTa", "loaiDichVu", "donViTinh",
-        "trangThaiHoatDong", "yeuCauLieuTrinh", "lienQuanImplantCauRang"};
+        "trangThaiHoatDong", "lienQuanImplantCauRang"};
     static final String CAC_COT = String.join(", ", COT);
     // Cột để nối vào câu SELECT của bảng khác (bí danh dv, tên cột có tiền tố dv_)
     static final String COT_NOI = TienIchDAO.cot(COT, "dv", "dv_");
@@ -31,17 +31,17 @@ public class DichVuDAO {
 
     // Thêm dịch vụ mới
     public void them(DichVu dv) {
-        TienIchDAO.thucThi("INSERT INTO dbo.DichVu (" + CAC_COT + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        TienIchDAO.thucThi("INSERT INTO dbo.DichVu (" + CAC_COT + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 dv.getMaDichVu(), dv.getTenDichVu(), dv.getGia(), dv.getThoiGianDuKien(), dv.getMoTa(), dv.getLoaiDichVu(),
-                dv.getDonViTinh(), dv.isTrangThaiHoatDong(), dv.isYeuCauLieuTrinh(), dv.isLienQuanImplantCauRang());
+                dv.getDonViTinh(), dv.isTrangThaiHoatDong(), dv.isLienQuanImplantCauRang());
     }
 
     // Cập nhật dịch vụ
     public void capNhat(DichVu dv) {
         TienIchDAO.thucThi("UPDATE dbo.DichVu SET tenDichVu = ?, gia = ?, thoiGianDuKien = ?, moTa = ?, loaiDichVu = ?,"
-                + " donViTinh = ?, trangThaiHoatDong = ?, yeuCauLieuTrinh = ?, lienQuanImplantCauRang = ? WHERE maDichVu = ?",
+                + " donViTinh = ?, trangThaiHoatDong = ?, lienQuanImplantCauRang = ? WHERE maDichVu = ?",
                 dv.getTenDichVu(), dv.getGia(), dv.getThoiGianDuKien(), dv.getMoTa(), dv.getLoaiDichVu(), dv.getDonViTinh(),
-                dv.isTrangThaiHoatDong(), dv.isYeuCauLieuTrinh(), dv.isLienQuanImplantCauRang(), dv.getMaDichVu());
+                dv.isTrangThaiHoatDong(), dv.isLienQuanImplantCauRang(), dv.getMaDichVu());
     }
 
     // Đọc dịch vụ với tiền tố cột
@@ -55,7 +55,6 @@ public class DichVuDAO {
         dv.setLoaiDichVu(rs.getString(tienTo + "loaiDichVu"));
         dv.setDonViTinh(rs.getString(tienTo + "donViTinh"));
         dv.setTrangThaiHoatDong(rs.getBoolean(tienTo + "trangThaiHoatDong"));
-        dv.setYeuCauLieuTrinh(rs.getBoolean(tienTo + "yeuCauLieuTrinh"));
         dv.setLienQuanImplantCauRang(rs.getBoolean(tienTo + "lienQuanImplantCauRang"));
         return dv;
     }

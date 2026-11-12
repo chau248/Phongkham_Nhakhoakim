@@ -16,7 +16,6 @@ public class KetQuaHienThi {
         private LocalDate lanKhamGanNhat; // Ngày của lượt khám gần nhất
         private int soRangDaNho; // Số răng hiện đang ở trạng
         private int soRangImplantCauRang; // Số răng đã phục hình
-        private int soLieuTrinhDangLam; // Số liệu trình đang thực
 
         public List<SuKienDieuTri> getSuKien() {
             return suKien;
@@ -54,21 +53,12 @@ public class KetQuaHienThi {
             this.soRangImplantCauRang = soRangImplantCauRang;
         }
 
-        public int getSoLieuTrinhDangLam() {
-            return soLieuTrinhDangLam;
-        }
-
-        public void setSoLieuTrinhDangLam(int soLieuTrinhDangLam) {
-            this.soLieuTrinhDangLam = soLieuTrinhDangLam;
-        }
-
         // Một sự kiện trên dòng thời
         public static class SuKienDieuTri {
 
             // Các loại sự kiện
             public static final String LOAI_DANG_KY = "Đăng ký";
             public static final String LOAI_KHAM = "Khám";
-            public static final String LOAI_LIEU_TRINH = "Liệu trình";
             public static final String LOAI_TAI_KHAM = "Tái khám";
 
             private LocalDateTime thoiGian; // Thời điểm xảy ra sự kiện

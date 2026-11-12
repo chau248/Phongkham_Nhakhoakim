@@ -19,7 +19,6 @@ public class CauHinhController {
     public static final String DIA_CHI = "diaChi";
     public static final String SO_DIEN_THOAI = "soDienThoai";
     public static final String MA_SO_THUE = "maSoThue";
-    public static final String PHAN_TRAM_VAT = "phanTramVAT";
 
     private CauHinhDAO cauHinhDAO = new CauHinhDAO();
     private Supplier<NhanVien> nguoiDung = PhienLamViec::getNhanVienHienTai;
@@ -121,18 +120,8 @@ public class CauHinhController {
         return gt == null ? "" : gt;
     }
 
-    // Thuế VAT (%) dùng khi lập hóa đơn; tham số lỗi thì dùng 8
-    public double layPhanTramVAT() {
-        try {
-            double v = Double.parseDouble(layThamSo(PHAN_TRAM_VAT).replace(',', '.'));
-            return v < 0 || v > 100 ? 8 : v;
-        } catch (NumberFormatException e) {
-            return 8;
-        }
-    }
-
     // Lưu thông tin phòng khám và thuế
-    public void luuThongTin(String tenPhongKham, String diaChi, String soDienThoai, String maSoThue, String phanTramVAT) {
+    public void luuThongTin(String tenPhongKham, String diaChi, String soDienThoai, String maSoThue) {
         NhanVien nguoi = TienIchController.yeuCau(nguoiDung, "sửa thông tin phòng khám", HangSo.VAI_TRO_QUAN_LY);
         String ten = TienIchController.rongThanhNull(tenPhongKham);
         if (ten == null) {
@@ -144,20 +133,10 @@ public class CauHinhController {
         if (mst != null && !mst.matches("[0-9]{10}(-[0-9]{3})?")) {
             throw new NghiepVuException("Mã số thuế gồm 10 số (hoặc 10 số, dấu gạch, 3 số)");
         }
-        double vat;
-        try {
-            vat = Double.parseDouble(String.valueOf(phanTramVAT).trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
-            throw new NghiepVuException("Thuế VAT phải là số");
-        }
-        if (vat < 0 || vat > 100) {
-            throw new NghiepVuException("Thuế VAT phải từ 0 đến 100 (%)");
-        }
         cauHinhDAO.datThamSo(TEN_PHONG_KHAM, ten);
         cauHinhDAO.datThamSo(DIA_CHI, dc == null ? "" : dc);
         cauHinhDAO.datThamSo(SO_DIEN_THOAI, sdt == null ? "" : sdt);
         cauHinhDAO.datThamSo(MA_SO_THUE, mst == null ? "" : mst);
-        cauHinhDAO.datThamSo(PHAN_TRAM_VAT, vat == Math.floor(vat) ? String.valueOf((long) vat) : String.valueOf(vat));
     }
 
     // Tên không rỗng

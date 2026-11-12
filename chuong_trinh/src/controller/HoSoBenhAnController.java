@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import dao.HoSoBenhAnDAO;
-import dao.LieuTrinhDAO;
 import dao.LuotKhamDAO;
 import dao.NghiepVuException;
 import dao.TienIchDAO;
@@ -13,7 +12,6 @@ import entity.BenhNhan;
 import entity.DichVu;
 import entity.HangSo;
 import entity.HoSoBenhAn;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.NhanVien;
 
@@ -21,7 +19,6 @@ import entity.NhanVien;
 public class HoSoBenhAnController {
 
     private HoSoBenhAnDAO hoSoDAO = new HoSoBenhAnDAO();
-    private LieuTrinhDAO lieuTrinhDAO = new LieuTrinhDAO();
     private LuotKhamDAO luotKhamDAO = new LuotKhamDAO();
 
     // Hồ sơ của một bệnh nhân
@@ -45,22 +42,6 @@ public class HoSoBenhAnController {
     // Lịch sử các lượt khám của hồ sơ
     public List<LuotKham> layLichSuKham(String maHoSo) {
         return luotKhamDAO.layTheoHoSo(maHoSo);
-    }
-
-    // Tất cả liệu trình của bệnh nhân
-    public List<LieuTrinh> layLieuTrinh(String maBN) {
-        return lieuTrinhDAO.layTheoBenhNhan(maBN);
-    }
-
-    // Chỉ các liệu trình đang thực hiện
-    public List<LieuTrinh> layLieuTrinhDangThucHien(String maBN) {
-        List<LieuTrinh> kq = new ArrayList<>();
-        for (LieuTrinh lt : lieuTrinhDAO.layTheoBenhNhan(maBN)) {
-            if (HangSo.LIEU_TRINH_DANG_THUC_HIEN.equals(lt.getTrangThai())) {
-                kq.add(lt);
-            }
-        }
-        return kq;
     }
 
     // Dựng hồ sơ rỗng cho bệnh nhân mới
@@ -139,14 +120,6 @@ public class HoSoBenhAnController {
             }
         }
         hoSoDAO.capNhatTrangThaiHoSo(maHoSo, trangThaiMoi);
-    }
-
-    // Dịch vụ cần liệu trình mà bệnh nhân chưa có liệu trình đang thực hiện
-    public String canhBaoLieuTrinh(String maBN, DichVu dv) {
-        if (dv == null || !dv.isYeuCauLieuTrinh() || !layLieuTrinhDangThucHien(maBN).isEmpty()) {
-            return null;
-        }
-        return "Dịch vụ \"" + dv.getTenDichVu() + "\" cần theo liệu trình nhưng bệnh nhân chưa có liệu trình đang thực hiện.";
     }
 
     // Gộp một trường khi hai người cùng sửa: mình không đổi

@@ -37,12 +37,11 @@ public class ThemSuaBenhNhan extends JPanel {
 
         lblMa.setFont(TienIch.FONT);
         cmbGioiTinh.setFont(TienIch.FONT);
-        txtNgaySinh.setToolTipText("Ngày/tháng/năm, ví dụ 25/12/1990");
         txtSdt.setToolTipText("10 số, bắt đầu bằng 0");
         txtCCCD.setToolTipText("12 số");
         txtSdtNguoiLienHe.setToolTipText("10 số, bắt đầu bằng 0");
 
-        String[] ten = {"Mã bệnh nhân", "Họ tên (*)", "Ngày sinh (*) dd/MM/yyyy", "Giới tính", "Số điện thoại", "Số căn cước (CCCD)", "Email", "Địa chỉ",
+        String[] ten = {"Mã bệnh nhân", "Họ tên (*)", "Ngày sinh (*)", "Giới tính", "Số điện thoại", "Số căn cước (CCCD)", "Email", "Địa chỉ",
             "Người liên hệ khẩn cấp", "SĐT người liên hệ", "Ghi chú"};
         Component[] o = {lblMa, txtHoTen, txtNgaySinh, cmbGioiTinh, txtSdt, txtCCCD, txtEmail, txtDiaChi, txtNguoiLienHe, txtSdtNguoiLienHe, txtGhiChu};
 

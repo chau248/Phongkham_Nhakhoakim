@@ -24,7 +24,7 @@ public class TaiKham extends JPanel {
     private DichVuController dichVuService = new DichVuController();
 
     private LuotKham luotKham; // Lượt khám đang khám
-    private ChonNgay txtNgay = new ChonNgay(); // Ngày tái khám dd/MM/yyyy
+    private ChonNgay txtNgay = new ChonNgay(); // Ngày tái khám
     private JComboBox<DichVu> cmbDichVu; // Dịch vụ của buổi tái khám
     private JButton btnHuy = TienIch.nutPhu("Hủy lịch tái khám đã tạo"); // Chỉ hiện khi lượt khám đã
 

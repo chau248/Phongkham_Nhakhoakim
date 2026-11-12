@@ -18,7 +18,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import nhakhoakim.MainApp;
 import controller.DichVuController;
-import controller.LieuTrinhController;
 import controller.LuotKhamController;
 import controller.PhienLamViec;
 import controller.RangDieuTriController;
@@ -26,7 +25,6 @@ import entity.BenhNhan;
 import entity.DichVu;
 import entity.HangSo;
 import entity.LichHen;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.LuotKhamDichVu;
 import entity.RangDieuTri;
@@ -38,7 +36,6 @@ public class KhamBenh extends JPanel implements MainApp.LamMoiDuoc {
     private LuotKhamController luotKhamService = new LuotKhamController();
     private DichVuController dichVuService = new DichVuController();
     private RangDieuTriController rangService = new RangDieuTriController();
-    private LieuTrinhController lieuTrinhController = new LieuTrinhController();
 
     private LichHen lichHen; // Lịch hẹn đang khám
     private LuotKham luotKham; // Lượt khám đang khám của nha sĩ
@@ -53,9 +50,6 @@ public class KhamBenh extends JPanel implements MainApp.LamMoiDuoc {
     private JTable tblTongHop = TienIch.taoBang(new String[] {"Dịch vụ", "Răng", "Số lượng", "Thành tiền (đồng)"},
             new int[] {300, 100, 80, 140}, "Chưa ghi dịch vụ nào."); // Tổng hợp dịch vụ sẽ vào hóa đơn
     private List<LuotKhamDichVu> dichVuDaChon = new ArrayList<>(); // Dữ liệu của bảng dịch vụ
-    private JComboBox<String> cmbLieuTrinh = new JComboBox<>(); // Liệu trình mà lượt khám này thuộc về
-    private List<LieuTrinh> dsLieuTrinh = new ArrayList<>();
-    private boolean dangNapLieuTrinh = false;
 
     public KhamBenh() {
         this(null);
@@ -160,13 +154,6 @@ public class KhamBenh extends JPanel implements MainApp.LamMoiDuoc {
         txtGhiChu.setText(TienIch.chu(luotKham.getGhiChu()));
         txaDonThuoc.setToolTipText("Mỗi dòng một thuốc, ví dụ: Paracetamol 500mg x 10 viên");
 
-        napLieuTrinh();
-        JButton btnTaoLieuTrinh = TienIch.nutPhu("Tạo liệu trình mới");
-        btnTaoLieuTrinh.addActionListener(e -> MainApp.doiNoiDung(new QuanLyLieuTrinh(luotKham.getMaHoSo().getMaBN())));
-        cmbLieuTrinh.addActionListener(e -> ganLieuTrinh());
-        cmbLieuTrinh.setFont(TienIch.FONT);
-        cacKhoi.add(TienIch.dong(TienIch.nhan("Thuộc liệu trình"), cmbLieuTrinh, btnTaoLieuTrinh));
-
         JPanel form = TienIch.taoForm(new String[] {"Lý do khám", "Chẩn đoán", "Hướng điều trị", "Đơn thuốc (mỗi dòng một thuốc)", "Ghi chú"},
                 new Component[] {txtLyDo, TienIch.cuonOChu(txaChanDoan), TienIch.cuonOChu(txaHuongDieuTri), khungDonThuoc(), txtGhiChu});
         cacKhoi.add(TienIch.the(form));
@@ -216,39 +203,6 @@ public class KhamBenh extends JPanel implements MainApp.LamMoiDuoc {
         p.add(TienIch.dong(chonThuoc, btnThemDon), java.awt.BorderLayout.NORTH);
         p.add(TienIch.cuonOChu(txaDonThuoc), java.awt.BorderLayout.CENTER);
         return p;
-    }
-
-    // Nạp ô chọn liệu trình: các liệu trình đang thực hiện của bệnh nhân
-    private void napLieuTrinh() {
-        dangNapLieuTrinh = true;
-        cmbLieuTrinh.removeAllItems();
-        cmbLieuTrinh.addItem("(Không thuộc liệu trình nào)");
-        dsLieuTrinh = lieuTrinhController.layDangThucHien(luotKham.getMaHoSo().getMaBN().getMaBN());
-        int chon = 0;
-        for (int i = 0; i < dsLieuTrinh.size(); i++) {
-            LieuTrinh lt = dsLieuTrinh.get(i);
-            cmbLieuTrinh.addItem(lt.getMaLieuTrinh() + " - " + lt.getLoaiDichVu() + " (đã khám " + lieuTrinhController.demBuoiDaKham(lt.getMaLieuTrinh())
-                    + "/" + lt.getSoBuoiDuKien() + " buổi)");
-            if (luotKham.getMaLieuTrinh() != null && luotKham.getMaLieuTrinh().getMaLieuTrinh().equals(lt.getMaLieuTrinh())) {
-                chon = i + 1;
-            }
-        }
-        cmbLieuTrinh.setSelectedIndex(chon);
-        dangNapLieuTrinh = false;
-    }
-
-    // Người dùng chọn liệu trình khác
-    private void ganLieuTrinh() {
-        if (dangNapLieuTrinh) {
-            return;
-        }
-        int vt = cmbLieuTrinh.getSelectedIndex();
-        try {
-            luotKhamService.datLieuTrinh(luotKham.getMaLuotKham(), vt <= 0 ? null : dsLieuTrinh.get(vt - 1).getMaLieuTrinh());
-            luotKham = luotKhamService.timTheoMa(luotKham.getMaLuotKham());
-        } catch (RuntimeException e) {
-            TienIch.baoLoi(e);
-        }
     }
 
     // Lưu nội dung
@@ -316,10 +270,6 @@ public class KhamBenh extends JPanel implements MainApp.LamMoiDuoc {
             return;
         }
         try {
-            String canhBao = luotKhamService.canhBaoThuThuat(luotKham.getMaLuotKham(), dv.getMaDichVu());
-            if (canhBao != null && !TienIch.xacNhan(canhBao + "\n\nVẫn thêm dịch vụ này?")) {
-                return;
-            }
             luotKhamService.themDichVu(luotKham.getMaLuotKham(), dv.getMaDichVu(), 1);
             napBangDichVu();
         } catch (RuntimeException e) {

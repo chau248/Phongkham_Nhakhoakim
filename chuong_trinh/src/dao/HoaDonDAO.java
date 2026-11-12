@@ -11,10 +11,10 @@ import entity.HoaDon;
 // Truy cập bảng HoaDon và bảng ChiTietHoaDon
 public class HoaDonDAO {
 
-    static final String SELECT = "SELECT h.maHoaDon, h.ngayLap, h.ngayThanhToan, h.tienGiamGia, h.phanTramThue,"
+    static final String SELECT = "SELECT h.maHoaDon, h.ngayLap, h.ngayThanhToan,"
             + " h.hinhThucThanhToan, h.trangThaiThanhToan, h.ghiChu, " + BenhNhanDAO.COT_NOI + ", " + NhanVienDAO.COT_NOI
             + " FROM dbo.HoaDon h JOIN dbo.BenhNhan bn ON bn.maBN = h.maBN LEFT JOIN dbo.NhanVien nv ON nv.maNV = h.maNhanVienLap";
-    static final String SELECT_CHI_TIET = "SELECT c.maChiTiet, c.maHoaDon, c.soLuong, c.donGia, c.giamGia, c.soFDIRang, c.ghiChu, "
+    static final String SELECT_CHI_TIET = "SELECT c.maHoaDon, c.soLuong, c.donGia, c.giamGia, c.soFDIRang, c.ghiChu, "
             + DichVuDAO.COT_NOI + " FROM dbo.ChiTietHoaDon c JOIN dbo.DichVu dv ON dv.maDichVu = c.maDichVu";
 
     // Tìm hóa đơn theo mã
@@ -29,7 +29,7 @@ public class HoaDonDAO {
         for (HoaDon hd : ds) {
             theoMa.put(hd.getMaHoaDon(), hd);
         }
-        for (ChiTietHoaDon ct : TienIchDAO.layDanhSach(SELECT_CHI_TIET + " ORDER BY c.maChiTiet", this::docChiTiet)) {
+        for (ChiTietHoaDon ct : TienIchDAO.layDanhSach(SELECT_CHI_TIET + " ORDER BY c.maDichVu, c.soFDIRang", this::docChiTiet)) {
             theoMa.get(ct.getMaHoaDon().getMaHoaDon()).getDsChiTiet().add(ct);
         }
         return ds;
@@ -37,23 +37,23 @@ public class HoaDonDAO {
 
     // Các dòng chi tiết của một hóa đơn
     public List<ChiTietHoaDon> layChiTiet(String maHoaDon) {
-        return TienIchDAO.layDanhSach(SELECT_CHI_TIET + " WHERE c.maHoaDon = ? ORDER BY c.maChiTiet", this::docChiTiet, maHoaDon);
+        return TienIchDAO.layDanhSach(SELECT_CHI_TIET + " WHERE c.maHoaDon = ? ORDER BY c.maDichVu, c.soFDIRang", this::docChiTiet, maHoaDon);
     }
 
     // Lưu hóa đơn, các dòng chi tiết và gắn hóa đơn vào lượt khám trong một giao dịch
     public void themKemChiTiet(HoaDon hd, List<ChiTietHoaDon> dsChiTiet, String maLuotKham) {
         TienIchDAO.giaoDich(c -> {
-            TienIchDAO.thucThi(c, "INSERT INTO dbo.HoaDon (maHoaDon, maBN, maNhanVienLap, ngayLap, tienGiamGia, phanTramThue,"
-                    + " hinhThucThanhToan, trangThaiThanhToan, ghiChu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            TienIchDAO.thucThi(c, "INSERT INTO dbo.HoaDon (maHoaDon, maBN, maNhanVienLap, ngayLap,"
+                    + " hinhThucThanhToan, trangThaiThanhToan, ghiChu) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     hd.getMaHoaDon(), hd.getMaBenhNhan().getMaBN(), hd.getMaNhanVien() == null ? null : hd.getMaNhanVien().getMaNV(),
-                    hd.getNgayLap(), hd.getTienGiamGia(), hd.getPhanTramThue(),
+                    hd.getNgayLap(),
                     hd.getHinhThucThanhToan(), hd.getTrangThai(), hd.getGhiChu());
             for (ChiTietHoaDon ct : dsChiTiet) {
                 // Số răng 0 nghĩa là dịch vụ không gắn răng
-                TienIchDAO.thucThi(c, "INSERT INTO dbo.ChiTietHoaDon (maChiTiet, maHoaDon, maDichVu, soLuong, donGia, giamGia, soFDIRang, ghiChu)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ct.getMaChiTiet(), ct.getMaHoaDon().getMaHoaDon(), ct.getMaDichVu().getMaDichVu(),
+                TienIchDAO.thucThi(c, "INSERT INTO dbo.ChiTietHoaDon (maHoaDon, maDichVu, soLuong, donGia, giamGia, soFDIRang, ghiChu)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?)", ct.getMaHoaDon().getMaHoaDon(), ct.getMaDichVu().getMaDichVu(),
                         ct.getSoLuong(), ct.getDonGia(), ct.getGiamGia() == null ? BigDecimal.ZERO : ct.getGiamGia(),
-                        ct.getSoFDIRang() > 0 ? ct.getSoFDIRang() : null, ct.getGhiChu());
+                        ct.getSoFDIRang(), ct.getGhiChu());
             }
             int soDong = TienIchDAO.thucThi(c, "UPDATE dbo.LuotKham SET maHoaDon = ? WHERE maLuotKham = ? AND maHoaDon IS NULL",
                     hd.getMaHoaDon(), maLuotKham);
@@ -90,8 +90,6 @@ public class HoaDonDAO {
         hd.setMaNhanVien(NhanVienDAO.docNoi(rs));
         hd.setNgayLap(rs.getObject("ngayLap", LocalDateTime.class));
         hd.setNgayThanhToan(rs.getObject("ngayThanhToan", LocalDateTime.class));
-        hd.setTienGiamGia(rs.getBigDecimal("tienGiamGia"));
-        hd.setPhanTramThue(rs.getBigDecimal("phanTramThue"));
         hd.setHinhThucThanhToan(rs.getString("hinhThucThanhToan"));
         hd.setTrangThai(rs.getString("trangThaiThanhToan"));
         hd.setGhiChu(rs.getString("ghiChu"));
@@ -100,7 +98,6 @@ public class HoaDonDAO {
 
     private ChiTietHoaDon docChiTiet(ResultSet rs) throws SQLException {
         ChiTietHoaDon ct = new ChiTietHoaDon();
-        ct.setMaChiTiet(rs.getString("maChiTiet"));
         HoaDon hd = new HoaDon(); // chỉ có mã hóa đơn
         hd.setMaHoaDon(rs.getString("maHoaDon"));
         ct.setMaHoaDon(hd);
@@ -115,7 +112,7 @@ public class HoaDonDAO {
 
     // Tổng tiền của một hóa đơn tính ngay trong SQL: (tiền dịch vụ - giảm giá) cộng VAT
     private static final String TONG_TIEN = "ROUND((ISNULL((SELECT SUM(c.soLuong * c.donGia - c.giamGia) FROM dbo.ChiTietHoaDon c"
-            + " WHERE c.maHoaDon = h.maHoaDon), 0) - h.tienGiamGia) * (100 + h.phanTramThue) / 100, 0)";
+            + " WHERE c.maHoaDon = h.maHoaDon), 0) ) * (100 + " + HoaDon.PHAN_TRAM_THUE + ") / 100, 0)";
     // Bảng hóa đơn kèm cột tong để cộng được trong SQL
     private static final String HOA_DON_CO_TONG = "(SELECT h.ngayThanhToan, h.hinhThucThanhToan, h.trangThaiThanhToan, " + TONG_TIEN + " AS tong FROM dbo.HoaDon h) h";
     private static final String DA_THANH_TOAN_TRONG_KHOANG = " h.trangThaiThanhToan = N'Đã thanh toán' AND CAST(h.ngayThanhToan AS DATE) BETWEEN ? AND ?";

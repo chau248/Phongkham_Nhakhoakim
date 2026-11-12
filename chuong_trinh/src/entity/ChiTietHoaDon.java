@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 // Một dòng dịch vụ trong hóa đơn
 public class ChiTietHoaDon {
 
-    private String maChiTiet; // Mã dòng, dạng CT000001
     private HoaDon maHoaDon; // Hóa đơn chứa dòng này
     private DichVu maDichVu; // Dịch vụ
     private int soLuong; // Số lượng
@@ -13,14 +12,6 @@ public class ChiTietHoaDon {
     private BigDecimal giamGia; // Giảm giá của dòng
     private int soFDIRang; // Số răng (0 nếu dịch vụ không gắn răng)
     private String ghiChu; // Ghi chú
-
-    public String getMaChiTiet() {
-        return maChiTiet;
-    }
-
-    public void setMaChiTiet(String maChiTiet) {
-        this.maChiTiet = maChiTiet;
-    }
 
     public HoaDon getMaHoaDon() {
         return maHoaDon;
@@ -78,7 +69,12 @@ public class ChiTietHoaDon {
         this.ghiChu = ghiChu;
     }
 
-    // Thành tiền của dòng = đơn giá x số lượng
+    // Tiền gốc của dòng = đơn giá x số lượng
+    public BigDecimal tinhTienGoc() {
+        return donGia.multiply(BigDecimal.valueOf(soLuong));
+    }
+
+    // Thành tiền của dòng = tiền gốc - giảm giá
     public BigDecimal tinhThanhTien() {
         BigDecimal tien = donGia.multiply(BigDecimal.valueOf(soLuong));
         return giamGia == null ? tien : tien.subtract(giamGia);

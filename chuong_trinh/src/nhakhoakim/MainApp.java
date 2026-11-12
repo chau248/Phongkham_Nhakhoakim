@@ -44,7 +44,6 @@ import ui.DatLichHen;
 import ui.BaoCaoDoanhThu;
 import ui.DanhMucHeThong;
 import ui.InDonThuoc;
-import ui.QuanLyLieuTrinh;
 import ui.LichHenTuan;
 import ui.ThoiKhoaBieu;
 import ui.ThongTinPhongKham;
@@ -318,7 +317,6 @@ public class MainApp {
         manHinh.put("Khám & ghi nhận điều trị", KhamBenh::new);
         manHinh.put("Sơ đồ răng điều trị", SoDoRang::new);
         manHinh.put("In đơn thuốc", InDonThuoc::new);
-        manHinh.put("Liệu trình điều trị", QuanLyLieuTrinh::new);
         manHinh.put("Chỉ định tái khám", TaiKham::new);
 
         // Lịch hẹn
@@ -341,7 +339,7 @@ public class MainApp {
 
         // Hệ thống
         manHinh.put("Danh mục (chuyên khoa, loại dịch vụ, phòng)", DanhMucHeThong::new);
-        manHinh.put("Thông tin phòng khám & thuế", ThongTinPhongKham::new);
+        manHinh.put("Thông tin phòng khám", ThongTinPhongKham::new);
     }
 
     // Dựng màn hình của chức năng

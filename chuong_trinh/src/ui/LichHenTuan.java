@@ -233,7 +233,7 @@ public class LichHenTuan extends JPanel implements MainApp.LamMoiDuoc {
                 cmbGio.removeAllItems();
                 LocalDate ngay = TienIch.docNgay(txtNgay.getText());
                 if (ngay == null) {
-                    TienIch.thongTin("Nhập ngày mới (dd/MM/yyyy).");
+                    TienIch.thongTin("Chọn ngày mới trước.");
                     return;
                 }
                 for (LocalTime g : lichHenController.layKhungGioTrong(lh.getMaNhanVien().getMaNV(), ngay, lh.getMaDichVu().getThoiGianDuKien())) {

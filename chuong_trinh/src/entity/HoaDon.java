@@ -13,8 +13,6 @@ public class HoaDon {
     private NhanVien maNhanVien; // Nhân viên lập hóa đơn
     private LocalDateTime ngayLap; // Ngày lập
     private LocalDateTime ngayThanhToan; // Ngày thanh toán
-    private BigDecimal tienGiamGia; // Tiền giảm giá của cả hóa đơn
-    private BigDecimal phanTramThue; // Phần trăm thuế VAT
     private String hinhThucThanhToan; // Tiền mặt, Chuyển khoản, Thẻ hoặc Ví điện tử
     private String trangThai; // Chưa thanh toán, Đã thanh toán hoặc Đã hủy
     private String ghiChu; // Ghi chú
@@ -60,39 +58,39 @@ public class HoaDon {
         this.ngayThanhToan = ngayThanhToan;
     }
 
-    public BigDecimal getTienGiamGia() {
-        return tienGiamGia;
-    }
-
-    public void setTienGiamGia(BigDecimal tienGiamGia) {
-        this.tienGiamGia = tienGiamGia;
-    }
+    // Thuế VAT cố định 8%
+    public static final int PHAN_TRAM_THUE = 8;
 
     public BigDecimal getPhanTramThue() {
-        return phanTramThue;
+        return BigDecimal.valueOf(PHAN_TRAM_THUE);
     }
 
-    public void setPhanTramThue(BigDecimal phanTramThue) {
-        this.phanTramThue = phanTramThue;
-    }
-
-    // Tiền dịch vụ: cộng các dòng chi tiết
+    // Tiền dịch vụ chưa giảm: cộng đơn giá x số lượng của các dòng
     public BigDecimal getTongTienDichVu() {
         BigDecimal tong = BigDecimal.ZERO;
         for (ChiTietHoaDon ct : dsChiTiet) {
-            tong = tong.add(ct.tinhThanhTien());
+            tong = tong.add(ct.tinhTienGoc());
+        }
+        return tong;
+    }
+
+    // Tiền giảm giá: cộng giảm giá của các dòng
+    public BigDecimal getTienGiamGia() {
+        BigDecimal tong = BigDecimal.ZERO;
+        for (ChiTietHoaDon ct : dsChiTiet) {
+            tong = ct.getGiamGia() == null ? tong : tong.add(ct.getGiamGia());
         }
         return tong;
     }
 
     // Tổng tiền trước thuế = tiền dịch vụ - giảm giá
     public BigDecimal getTongTienTruocThue() {
-        return getTongTienDichVu().subtract(tienGiamGia);
+        return getTongTienDichVu().subtract(getTienGiamGia());
     }
 
     // Tổng tiền phải trả = trước thuế cộng VAT, làm tròn đến đồng
     public BigDecimal getTongTien() {
-        return getTongTienTruocThue().multiply(BigDecimal.valueOf(100).add(phanTramThue)).divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP);
+        return getTongTienTruocThue().multiply(BigDecimal.valueOf(100 + PHAN_TRAM_THUE)).divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP);
     }
 
     public String getHinhThucThanhToan() {

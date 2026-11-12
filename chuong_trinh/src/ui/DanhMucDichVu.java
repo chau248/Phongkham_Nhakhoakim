@@ -33,8 +33,8 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
     private JTextField txtTim = TienIch.oNhap(24); // Tìm theo tên dịch vụ
     private JComboBox<String> cmbLoai = new JComboBox<>(); // Lọc theo loại
     private JComboBox<String> cmbTrangThai = new JComboBox<>(new String[] {TAT_CA, "Đang hoạt động", "Đã ngừng"}); // Chỉ Quản lý
-    private JTable tblDichVu = TienIch.taoBang(new String[] {"Mã", "Tên dịch vụ", "Loại", "Giá (đồng)", "Thời gian (phút)", "Đơn vị", "Cần liệu trình", "Trạng thái"},
-            new int[] {90, 240, 100, 110, 100, 70, 100, 110}, "Không có dịch vụ nào.");
+    private JTable tblDichVu = TienIch.taoBang(new String[] {"Mã", "Tên dịch vụ", "Loại", "Giá (đồng)", "Thời gian (phút)", "Đơn vị", "Trạng thái"},
+            new int[] {90, 240, 100, 110, 100, 70, 110}, "Không có dịch vụ nào.");
     private List<DichVu> dsHienThi = new ArrayList<>();
     private JLabel lblKetQua = new JLabel();
 
@@ -95,8 +95,7 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
                 }
                 dsHienThi.add(dv);
                 dong.add(new String[] {dv.getMaDichVu(), dv.getTenDichVu(), TienIch.chu(dv.getLoaiDichVu()), TienIch.tien(dv.getGia()),
-                    String.valueOf(dv.getThoiGianDuKien()), TienIch.chu(dv.getDonViTinh()), dv.isYeuCauLieuTrinh() ? "Có" : "Không",
-                    dv.isTrangThaiHoatDong() ? "Đang hoạt động" : "Đã ngừng"});
+                    String.valueOf(dv.getThoiGianDuKien()), TienIch.chu(dv.getDonViTinh()), dv.isTrangThaiHoatDong() ? "Đang hoạt động" : "Đã ngừng"});
             }
             TienIch.napBang(tblDichVu, dong);
             lblKetQua.setText(dong.size() + " dịch vụ.");
@@ -128,7 +127,6 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
         private JTextField txtThoiGian = TienIch.oNhap(6); // Thời gian dự kiến
         private JComboBox<String> cmbDonVi = new JComboBox<>(DichVuController.DON_VI_TINH.toArray(new String[0]));
         private JTextArea txaMoTa = TienIch.oNhieuDong(3, 32);
-        private JCheckBox chkLieuTrinh = new JCheckBox("Cần theo liệu trình (nhiều buổi)");
         private JCheckBox chkImplantCauRang = new JCheckBox("Là dịch vụ Implant hoặc cầu răng (dùng cho răng đã nhổ)");
         private JCheckBox chkHoatDong = new JCheckBox("Đang hoạt động (bỏ chọn là ngừng cung cấp)");
 
@@ -136,7 +134,7 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
             this.dichVu = dichVu;
             cmbLoai.setFont(TienIch.FONT);
             cmbDonVi.setFont(TienIch.FONT);
-            for (JCheckBox c : new JCheckBox[] {chkLieuTrinh, chkImplantCauRang, chkHoatDong}) {
+            for (JCheckBox c : new JCheckBox[] {chkImplantCauRang, chkHoatDong}) {
                 c.setOpaque(false);
                 c.setFont(TienIch.FONT);
             }
@@ -148,7 +146,6 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
                 txtThoiGian.setText(String.valueOf(dichVu.getThoiGianDuKien()));
                 cmbDonVi.setSelectedItem(dichVu.getDonViTinh());
                 txaMoTa.setText(TienIch.chu(dichVu.getMoTa()));
-                chkLieuTrinh.setSelected(dichVu.isYeuCauLieuTrinh());
                 chkImplantCauRang.setSelected(dichVu.isLienQuanImplantCauRang());
                 chkHoatDong.setSelected(dichVu.isTrangThaiHoatDong());
             } else {
@@ -158,7 +155,7 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
             btnLuu.addActionListener(e -> luu());
             JPanel form = TienIch.taoForm(new String[] {"Mã dịch vụ", "Tên dịch vụ", "Loại", "Giá (đồng)", "Thời gian dự kiến (phút)", "Đơn vị tính", "Mô tả", "", "", ""},
                     new Component[] {TienIch.chuThuong(dichVu == null ? "(hệ thống tự sinh)" : dichVu.getMaDichVu(), false), txtTen, cmbLoai, txtGia, txtThoiGian, cmbDonVi,
-                        TienIch.cuonOChu(txaMoTa), chkLieuTrinh, chkImplantCauRang, chkHoatDong});
+                        TienIch.cuonOChu(txaMoTa), chkImplantCauRang, chkHoatDong});
             TienIch.xepManHinh(this, TienIch.tieuDe(dichVu == null ? "Thêm dịch vụ" : "Sửa dịch vụ"), TienIch.the(form, TienIch.dong(btnLuu)));
         }
 
@@ -184,7 +181,6 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
                 dv.setThoiGianDuKien((int) docSo(txtThoiGian.getText(), "Thời gian dự kiến"));
                 dv.setDonViTinh((String) cmbDonVi.getSelectedItem());
                 dv.setMoTa(txaMoTa.getText());
-                dv.setYeuCauLieuTrinh(chkLieuTrinh.isSelected());
                 dv.setLienQuanImplantCauRang(chkImplantCauRang.isSelected());
                 dv.setTrangThaiHoatDong(chkHoatDong.isSelected());
                 if (dichVu == null) {

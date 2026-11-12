@@ -9,7 +9,6 @@ public class LuotKham {
     private String maLuotKham; // Mã lượt khám, dạng LK000001
     private HoSoBenhAn maHoSo; // Hồ sơ bệnh án
     private NhanVien maNhanVienPhuTrach; // Nha sĩ phụ trách
-    private LieuTrinh maLieuTrinh; // Liệu trình (có thể không có)
     private HoaDon maHoaDon; // Hóa đơn (chưa lập thì null)
     private LichHen maLichHen; // Lịch hẹn của lượt khám (khám vãng lai thì null)
     private LocalDateTime gioBatDau; // Giờ bắt đầu khám
@@ -44,14 +43,6 @@ public class LuotKham {
 
     public void setMaNhanVienPhuTrach(NhanVien maNhanVienPhuTrach) {
         this.maNhanVienPhuTrach = maNhanVienPhuTrach;
-    }
-
-    public LieuTrinh getMaLieuTrinh() {
-        return maLieuTrinh;
-    }
-
-    public void setMaLieuTrinh(LieuTrinh maLieuTrinh) {
-        this.maLieuTrinh = maLieuTrinh;
     }
 
     public HoaDon getMaHoaDon() {

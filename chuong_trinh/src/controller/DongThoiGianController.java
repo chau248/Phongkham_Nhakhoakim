@@ -14,7 +14,6 @@ import entity.DichVu;
 import entity.KetQuaHienThi.DongThoiGian;
 import entity.HangSo;
 import entity.HoSoBenhAn;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.LuotKhamDichVu;
 import entity.RangDieuTri;
@@ -39,23 +38,11 @@ public class DongThoiGianController {
         DongThoiGian ketQua = new DongThoiGian();
         List<SuKienDieuTri> ds = ketQua.getSuKien();
         Map<String, DichVu> bangDichVu = layBangDichVu(); // Nạp danh mục dịch vụ một lần
-        List<LieuTrinh> dsLieuTrinh = hoSoService.layLieuTrinh(maBN);
         List<LuotKham> dsLuotKham = hoSoService.layLichSuKham(hs.getMaHoSo());
 
         if (bn.getNgayDangKy() != null) {
             ds.add(new SuKienDieuTri(bn.getNgayDangKy().atStartOfDay(), SuKienDieuTri.LOAI_DANG_KY, "Đăng ký bệnh nhân",
                     "Mã bệnh nhân " + bn.getMaBN() + ", mã hồ sơ " + hs.getMaHoSo()));
-        }
-        for (LieuTrinh lt : dsLieuTrinh) {
-            if (lt.getNgayBatDau() != null) {
-                ds.add(new SuKienDieuTri(lt.getNgayBatDau().atStartOfDay(), SuKienDieuTri.LOAI_LIEU_TRINH, "Bắt đầu liệu trình " + lt.getLoaiDichVu(),
-                        "Dự kiến " + lt.getSoBuoiDuKien() + " buổi. Giai đoạn: " + chu(lt.getGiaiDoanHienTai()) + ". Trạng thái: " + lt.getTrangThai()
-                        + (lt.getMaNhaSiPhuTrach() == null ? "" : ". Nha sĩ phụ trách: " + lt.getMaNhaSiPhuTrach().getHoTen())));
-            }
-            if (lt.getNgayKetThucThucTe() != null) {
-                ds.add(new SuKienDieuTri(lt.getNgayKetThucThucTe().atStartOfDay(), SuKienDieuTri.LOAI_LIEU_TRINH, "Kết thúc liệu trình " + lt.getLoaiDichVu(),
-                        "Trạng thái: " + lt.getTrangThai()));
-            }
         }
 
         LocalDate homNay = LocalDate.now();
@@ -89,7 +76,6 @@ public class DongThoiGianController {
                 ketQua.setSoRangImplantCauRang(ketQua.getSoRangImplantCauRang() + 1);
             }
         }
-        ketQua.setSoLieuTrinhDangLam(hoSoService.layLieuTrinhDangThucHien(maBN).size());
         return ketQua;
     }
 

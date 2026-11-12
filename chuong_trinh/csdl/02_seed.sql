@@ -6,7 +6,7 @@ GO
 -- Bộ đếm mã
 MERGE dbo.BoDemMa AS t
 USING (VALUES ('NV', 13), ('DV', 12), ('BN', 12), ('HS', 12), ('LH', 25), ('CA', 180), ('TK', 13),
-              ('LT', 5), ('LK', 12), ('BG', 11), ('HD', 10), ('CT', 13)) AS s(tienTo, giaTri)
+              ('LK', 12), ('BG', 11), ('HD', 10)) AS s(tienTo, giaTri)
 ON t.tienTo = s.tienTo
 WHEN NOT MATCHED THEN INSERT (tienTo, giaTriHienTai) VALUES (s.tienTo, s.giaTri)
 WHEN MATCHED AND t.giaTriHienTai < s.giaTri THEN UPDATE SET giaTriHienTai = s.giaTri;
@@ -58,21 +58,21 @@ DELETE FROM dbo.TaiKhoan WHERE maTaiKhoan IN (N'TK000010', N'TK000011') AND lanD
 GO
 
 -- Dịch vụ
-INSERT INTO dbo.DichVu (maDichVu, tenDichVu, gia, thoiGianDuKien, loaiDichVu, donViTinh, yeuCauLieuTrinh, lienQuanImplantCauRang)
+INSERT INTO dbo.DichVu (maDichVu, tenDichVu, gia, thoiGianDuKien, loaiDichVu, donViTinh, lienQuanImplantCauRang)
 SELECT v.* FROM (VALUES
-    (N'DV000001', N'Khám tổng quát',        100000,  20, N'Khám',      N'Lần', 0, 0),
-    (N'DV000002', N'Lấy cao răng',          200000,  30, N'Vệ sinh',   N'Lần', 0, 0),
-    (N'DV000003', N'Trám răng composite',   300000,  45, N'Trám',      N'Răng', 0, 0),
-    (N'DV000004', N'Nhổ răng',              500000,  45, N'Nhổ răng',  N'Răng', 0, 0),
-    (N'DV000005', N'Điều trị tủy',         1500000,  90, N'Nội nha',   N'Răng', 1, 0),
-    (N'DV000006', N'Tẩy trắng răng',       2500000,  60, N'Thẩm mỹ',   N'Hàm', 0, 0),
-    (N'DV000007', N'Niềng răng mắc cài',  30000000,  60, N'Chỉnh nha', N'Hàm', 1, 0),
-    (N'DV000008', N'Cấy ghép Implant',    20000000, 120, N'Implant',   N'Răng', 1, 1),
-    (N'DV000009', N'Bọc răng sứ',          3000000,  60, N'Phục hình', N'Răng', 0, 0),
-    (N'DV000010', N'Làm cầu răng sứ',      8000000,  90, N'Phục hình', N'Răng', 1, 1),
-    (N'DV000011', N'Chụp X-quang răng',     150000,  15, N'Chẩn đoán', N'Lần', 0, 0),
-    (N'DV000012', N'Nhổ răng khôn',         800000,  60, N'Nhổ răng',  N'Răng', 0, 0)
-) AS v(maDichVu, tenDichVu, gia, thoiGianDuKien, loaiDichVu, donViTinh, yeuCauLieuTrinh, lienQuanImplantCauRang)
+    (N'DV000001', N'Khám tổng quát',        100000,  20, N'Khám',      N'Lần', 0),
+    (N'DV000002', N'Lấy cao răng',          200000,  30, N'Vệ sinh',   N'Lần', 0),
+    (N'DV000003', N'Trám răng composite',   300000,  45, N'Trám',      N'Răng', 0),
+    (N'DV000004', N'Nhổ răng',              500000,  45, N'Nhổ răng',  N'Răng', 0),
+    (N'DV000005', N'Điều trị tủy',         1500000,  90, N'Nội nha',   N'Răng', 0),
+    (N'DV000006', N'Tẩy trắng răng',       2500000,  60, N'Thẩm mỹ',   N'Hàm', 0),
+    (N'DV000007', N'Niềng răng mắc cài',  30000000,  60, N'Chỉnh nha', N'Hàm', 0),
+    (N'DV000008', N'Cấy ghép Implant',    20000000, 120, N'Implant',   N'Răng', 1),
+    (N'DV000009', N'Bọc răng sứ',          3000000,  60, N'Phục hình', N'Răng', 0),
+    (N'DV000010', N'Làm cầu răng sứ',      8000000,  90, N'Phục hình', N'Răng', 1),
+    (N'DV000011', N'Chụp X-quang răng',     150000,  15, N'Chẩn đoán', N'Lần', 0),
+    (N'DV000012', N'Nhổ răng khôn',         800000,  60, N'Nhổ răng',  N'Răng', 0)
+) AS v(maDichVu, tenDichVu, gia, thoiGianDuKien, loaiDichVu, donViTinh, lienQuanImplantCauRang)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.DichVu d WHERE d.maDichVu = v.maDichVu);
 GO
 
@@ -188,48 +188,23 @@ UPDATE l SET ngayHen = DATEADD(DAY, v.lech, CAST(GETDATE() AS DATE))
 FROM dbo.LichHen l JOIN #LichHenMau v ON v.maLichHen = l.maLichHen;
 GO
 
--- Liệu trình: LT000001 của BN000002 đang cấy Implant; các liệu trình khác cho dịch vụ nhiều buổi
-IF OBJECT_ID(N'tempdb..#LieuTrinhMau') IS NOT NULL DROP TABLE #LieuTrinhMau;
-SELECT * INTO #LieuTrinhMau FROM (VALUES
-    (N'LT000001', N'BN000002', N'Implant',   3,  N'Đã nhổ răng 36, chờ cấy trụ',          -45,  120, NULL, 20000000, N'Đang thực hiện', N'NV000002'),
-    (N'LT000002', N'BN000005', N'Chỉnh nha', 24, N'Đang siết dây cung',                   -60,  600, NULL, 30000000, N'Đang thực hiện', N'NV000003'),
-    (N'LT000003', N'BN000009', N'Nội nha',   3,  N'Đã lấy tủy, chờ trám bít ống tủy',     -14,   14, NULL,  1500000, N'Đang thực hiện', N'NV000002'),
-    (N'LT000004', N'BN000007', N'Phục hình', 3,  N'Đã mài răng, chờ gắn cầu sứ',          -21,   10, NULL,  8000000, N'Đang thực hiện', N'NV000008'),
-    (N'LT000005', N'BN000012', N'Implant',   3,  N'Hoàn tất gắn mão sứ',                 -150,   -6,   -6, 23000000, N'Hoàn thành',     N'NV000008')
-) AS x(maLieuTrinh, maBN, loaiDichVu, soBuoiDuKien, giaiDoanHienTai, batDau, duKien, ketThuc, tongChiPhiDuKien, trangThai, maNhaSiPhuTrach);
-
-INSERT INTO dbo.LieuTrinh (maLieuTrinh, maBN, loaiDichVu, soBuoiDuKien, giaiDoanHienTai, ngayBatDau, ngayDuKienKetThuc,
-                           ngayKetThucThucTe, tongChiPhiDuKien, trangThai, maNhaSiPhuTrach)
-SELECT v.maLieuTrinh, v.maBN, v.loaiDichVu, v.soBuoiDuKien, v.giaiDoanHienTai,
-       DATEADD(DAY, v.batDau, CAST(GETDATE() AS DATE)), DATEADD(DAY, v.duKien, CAST(GETDATE() AS DATE)),
-       CASE WHEN v.ketThuc IS NULL THEN NULL ELSE DATEADD(DAY, v.ketThuc, CAST(GETDATE() AS DATE)) END,
-       v.tongChiPhiDuKien, v.trangThai, v.maNhaSiPhuTrach
-FROM #LieuTrinhMau v
-WHERE NOT EXISTS (SELECT 1 FROM dbo.LieuTrinh l WHERE l.maLieuTrinh = v.maLieuTrinh);
-
-UPDATE l SET ngayBatDau = DATEADD(DAY, v.batDau, CAST(GETDATE() AS DATE)),
-             ngayDuKienKetThuc = DATEADD(DAY, v.duKien, CAST(GETDATE() AS DATE)),
-             ngayKetThucThucTe = CASE WHEN v.ketThuc IS NULL THEN l.ngayKetThucThucTe ELSE DATEADD(DAY, v.ketThuc, CAST(GETDATE() AS DATE)) END
-FROM dbo.LieuTrinh l JOIN #LieuTrinhMau v ON v.maLieuTrinh = l.maLieuTrinh;
-GO
-
 -- Hóa đơn và chi tiết (lập lúc 17:00 cùng ngày với lượt khám; tổng tiền được tính lại từ chi tiết ngay sau khi chèn)
 IF OBJECT_ID(N'tempdb..#HoaDonMau') IS NOT NULL DROP TABLE #HoaDonMau;
 SELECT * INTO #HoaDonMau FROM (VALUES
-    (N'HD000001', N'BN000001', N'NV000006', -7, 0,      N'Tiền mặt',     N'Đã thanh toán',  NULL),
-    (N'HD000002', N'BN000003', N'NV000006', -6, 0,      N'Chuyển khoản', N'Đã thanh toán',  NULL),
-    (N'HD000003', N'BN000004', N'NV000010', -5, 0,      N'Thẻ',          N'Đã thanh toán',  NULL),
-    (N'HD000004', N'BN000009', N'NV000006', -3, 0,      N'Tiền mặt',     N'Đã thanh toán',  NULL),
-    (N'HD000005', N'BN000006', N'NV000010', -2, 250000, N'Ví điện tử',   N'Đã thanh toán',  N'Giảm giá khách hàng mới'),
-    (N'HD000006', N'BN000007', N'NV000006', -7, 0,      N'Chuyển khoản', N'Chưa thanh toán', N'Bệnh nhân hẹn thanh toán khi gắn cầu sứ'),
-    (N'HD000007', N'BN000008', N'NV000010', -1, 0,      N'Thẻ',          N'Đã thanh toán',  NULL),
-    (N'HD000008', N'BN000012', N'NV000006', -6, 0,      N'Ví điện tử',   N'Đã thanh toán',  NULL),
-    (N'HD000009', N'BN000010', N'NV000010', -2, 0,      N'Tiền mặt',     N'Đã hủy',         N'Hủy do bệnh nhân không lấy kết quả'),
-    (N'HD000010', N'BN000003', N'NV000006', -1, 0,      N'Tiền mặt',     N'Chưa thanh toán', NULL)
-) AS x(maHoaDon, maBN, maNhanVienLap, lech, tienGiamGia, hinhThuc, trangThai, ghiChu);
+    (N'HD000001', N'BN000001', N'NV000006', -7, N'Tiền mặt',     N'Đã thanh toán',  NULL),
+    (N'HD000002', N'BN000003', N'NV000006', -6, N'Chuyển khoản', N'Đã thanh toán',  NULL),
+    (N'HD000003', N'BN000004', N'NV000010', -5, N'Thẻ',          N'Đã thanh toán',  NULL),
+    (N'HD000004', N'BN000009', N'NV000006', -3, N'Tiền mặt',     N'Đã thanh toán',  NULL),
+    (N'HD000005', N'BN000006', N'NV000010', -2, N'Ví điện tử',   N'Đã thanh toán',  N'Giảm giá khách hàng mới'),
+    (N'HD000006', N'BN000007', N'NV000006', -7, N'Chuyển khoản', N'Chưa thanh toán', N'Bệnh nhân hẹn thanh toán khi gắn cầu sứ'),
+    (N'HD000007', N'BN000008', N'NV000010', -1, N'Thẻ',          N'Đã thanh toán',  NULL),
+    (N'HD000008', N'BN000012', N'NV000006', -6, N'Ví điện tử',   N'Đã thanh toán',  NULL),
+    (N'HD000009', N'BN000010', N'NV000010', -2, N'Tiền mặt',     N'Đã hủy',         N'Hủy do bệnh nhân không lấy kết quả'),
+    (N'HD000010', N'BN000003', N'NV000006', -1, N'Tiền mặt',     N'Chưa thanh toán', NULL)
+) AS x(maHoaDon, maBN, maNhanVienLap, lech, hinhThuc, trangThai, ghiChu);
 
-INSERT INTO dbo.HoaDon (maHoaDon, maBN, maNhanVienLap, ngayLap, tienGiamGia, hinhThucThanhToan, trangThaiThanhToan, ghiChu, ngayThanhToan)
-SELECT v.maHoaDon, v.maBN, v.maNhanVienLap, x.gio, v.tienGiamGia, v.hinhThuc, v.trangThai, v.ghiChu,
+INSERT INTO dbo.HoaDon (maHoaDon, maBN, maNhanVienLap, ngayLap, hinhThucThanhToan, trangThaiThanhToan, ghiChu, ngayThanhToan)
+SELECT v.maHoaDon, v.maBN, v.maNhanVienLap, x.gio, v.hinhThuc, v.trangThai, v.ghiChu,
        CASE WHEN v.trangThai = N'Đã thanh toán' THEN x.gio ELSE NULL END
 FROM #HoaDonMau v
 CROSS APPLY (SELECT DATEADD(HOUR, 17, CAST(DATEADD(DAY, v.lech, CAST(GETDATE() AS DATE)) AS DATETIME2)) AS gio) x
@@ -241,32 +216,29 @@ FROM dbo.HoaDon h JOIN #HoaDonMau v ON v.maHoaDon = h.maHoaDon
 CROSS APPLY (SELECT DATEADD(HOUR, 17, CAST(DATEADD(DAY, v.lech, CAST(GETDATE() AS DATE)) AS DATETIME2)) AS gio) x;
 GO
 
-INSERT INTO dbo.ChiTietHoaDon (maChiTiet, maHoaDon, maDichVu, soLuong, donGia, soFDIRang)
+INSERT INTO dbo.ChiTietHoaDon (maHoaDon, maDichVu, soLuong, donGia, giamGia, soFDIRang)
 SELECT v.* FROM (VALUES
-    (N'CT000001', N'HD000001', N'DV000002', 1,  200000, NULL),
-    (N'CT000002', N'HD000002', N'DV000003', 1,  300000, 16),
-    (N'CT000003', N'HD000002', N'DV000001', 1,  100000, NULL),
-    (N'CT000004', N'HD000003', N'DV000012', 1,  800000, 38),
-    (N'CT000005', N'HD000004', N'DV000005', 1, 1500000, 36),
-    (N'CT000006', N'HD000005', N'DV000006', 1, 2500000, NULL),
-    (N'CT000007', N'HD000006', N'DV000010', 1, 8000000, 45),
-    (N'CT000008', N'HD000007', N'DV000003', 1,  300000, 75),
-    (N'CT000009', N'HD000008', N'DV000009', 1, 3000000, 36),
-    (N'CT000010', N'HD000009', N'DV000011', 1,  150000, NULL),
-    (N'CT000011', N'HD000009', N'DV000001', 1,  100000, NULL),
-    (N'CT000012', N'HD000010', N'DV000001', 1,  100000, NULL),
-    (N'CT000013', N'HD000006', N'DV000010', 1, 8000000, 47)
-) AS v(maChiTiet, maHoaDon, maDichVu, soLuong, donGia, soFDIRang)
-WHERE NOT EXISTS (SELECT 1 FROM dbo.ChiTietHoaDon c WHERE c.maChiTiet = v.maChiTiet);
+    (N'HD000001', N'DV000002', 1, 200000, 0, 0),
+    (N'HD000002', N'DV000003', 1, 300000, 0, 16),
+    (N'HD000002', N'DV000001', 1, 100000, 0, 0),
+    (N'HD000003', N'DV000012', 1, 800000, 0, 38),
+    (N'HD000004', N'DV000005', 1, 1500000, 0, 36),
+    (N'HD000005', N'DV000006', 1, 2500000, 250000, 0),
+    (N'HD000006', N'DV000010', 1, 8000000, 0, 45),
+    (N'HD000007', N'DV000003', 1, 300000, 0, 75),
+    (N'HD000008', N'DV000009', 1, 3000000, 0, 36),
+    (N'HD000009', N'DV000011', 1, 150000, 0, 0),
+    (N'HD000009', N'DV000001', 1, 100000, 0, 0),
+    (N'HD000010', N'DV000001', 1, 100000, 0, 0),
+    (N'HD000006', N'DV000010', 1, 8000000, 0, 47)
+) AS v(maHoaDon, maDichVu, soLuong, donGia, giamGia, soFDIRang)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.ChiTietHoaDon c WHERE c.maHoaDon = v.maHoaDon AND c.maDichVu = v.maDichVu AND c.soFDIRang = v.soFDIRang);
 GO
-
--- CSDL cũ: cầu răng của HD000006 gắn răng 46, nay đổi thành hai răng trụ 45 và 47
-UPDATE dbo.ChiTietHoaDon SET soFDIRang = 45 WHERE maChiTiet = N'CT000007' AND soFDIRang = 46;
 
 
 -- Lượt khám cũ của BN000002: đã nhổ răng 36 (để thử quy tắc răng đã nhổ)
-INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, maLieuTrinh, gioBatDau, gioKetThuc, lyDoKham, chanDoan, huongDieuTri, trangThai)
-SELECT N'LK000001', N'HS000002', N'NV000002', N'LT000001', '2022-06-10 09:00', '2022-06-10 09:45',
+INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, gioBatDau, gioKetThuc, lyDoKham, chanDoan, huongDieuTri, trangThai)
+SELECT N'LK000001', N'HS000002', N'NV000002', '2022-06-10 09:00', '2022-06-10 09:45',
        N'Đau răng hàm dưới', N'Sâu răng 36 không thể trám', N'Nhổ răng 36, sau đó cấy Implant', N'Hoàn thành'
 WHERE NOT EXISTS (SELECT 1 FROM dbo.LuotKham WHERE maLuotKham = N'LK000001');
 GO
@@ -274,22 +246,22 @@ GO
 -- Các lượt khám khác: lech = số ngày so với hôm nay, phut = thời gian khám (NULL = đang khám), taiKham = số ngày đến lần tái khám (NULL = không hẹn)
 IF OBJECT_ID(N'tempdb..#LuotKhamMau') IS NOT NULL DROP TABLE #LuotKhamMau;
 SELECT * INTO #LuotKhamMau FROM (VALUES
-    (N'LK000002', N'HS000001', N'NV000002', NULL,        N'HD000001', -7, '09:00', 30,   N'Khám định kỳ',            N'Cao răng nhiều, sâu răng 26',          N'Lấy cao răng, hẹn trám răng 26', NULL, 5, N'Hoàn thành'),
-    (N'LK000003', N'HS000003', N'NV000003', NULL,        N'HD000002', -6, '08:30', 40,   N'Răng hàm đau khi nhai',    N'Sâu răng 16 mặt nhai',                 N'Trám composite răng 16',         N'Paracetamol 500mg x 6 viên', NULL, N'Hoàn thành'),
-    (N'LK000004', N'HS000004', N'NV000007', NULL,        N'HD000003', -5, '09:30', 60,   N'Răng khôn mọc lệch gây đau', N'Răng khôn 38 mọc lệch',              N'Nhổ răng khôn 38',               N'Amoxicillin 500mg x 15 viên', 7, N'Hoàn thành'),
-    (N'LK000005', N'HS000005', N'NV000003', N'LT000002', NULL,        -4, '14:00', 50,   N'Tái khám niềng răng',       N'Răng di chuyển tốt',                   N'Siết dây cung, hẹn tái khám',    NULL, 3, N'Hoàn thành'),
-    (N'LK000006', N'HS000009', N'NV000002', N'LT000003', N'HD000004', -3, '10:00', 60,   N'Đau răng 36 nhiều ngày',   N'Viêm tủy răng 36',                     N'Lấy tủy buổi 1',                 N'Ibuprofen 400mg x 10 viên', 2, N'Hoàn thành'),
-    (N'LK000007', N'HS000006', N'NV000007', NULL,        N'HD000005', -2, '09:00', 45,   N'Muốn làm trắng răng',      N'Răng ố vàng nhẹ',                      N'Tẩy trắng răng bằng đèn LED',    NULL, NULL, N'Hoàn thành'),
-    (N'LK000008', N'HS000007', N'NV000008', N'LT000004', N'HD000006', -7, '14:00', 60,   N'Mài răng làm cầu',         N'Mất răng 46, cần làm cầu răng',        N'Mài răng 45, 47 làm trụ cầu',    NULL, 6, N'Hoàn thành'),
-    (N'LK000009', N'HS000008', N'NV000003', NULL,        N'HD000007', -1, '10:00', 30,   N'Răng sữa bị sâu',          N'Sâu răng sữa 75',                      N'Trám composite răng 75',         NULL, 7, N'Hoàn thành'),
-    (N'LK000010', N'HS000012', N'NV000008', N'LT000005', N'HD000008', -6, '14:00', 90,   N'Gắn mão sứ trên Implant', N'Implant răng 36 tích hợp xương tốt', N'Gắn mão sứ Zirconia',            NULL, NULL, N'Hoàn thành'),
-    (N'LK000011', N'HS000010', N'NV000007', NULL,        N'HD000009', -2, '10:00', 20,   N'Đau răng thoáng qua',      N'Chưa phát hiện bất thường',            N'Theo dõi thêm',                  NULL, NULL, N'Hoàn thành'),
-    (N'LK000012', N'HS000004', N'NV000003', NULL,        NULL,         0, '08:30', NULL, N'Khám tổng quát theo lịch hẹn', NULL,                                   NULL,                              NULL, NULL, N'Đang khám')
-) AS x(maLuotKham, maHoSo, maNV, maLieuTrinh, maHoaDon, lech, gio, phut, lyDoKham, chanDoan, huongDieuTri, donThuoc, taiKham, trangThai);
+    (N'LK000002', N'HS000001', N'NV000002', N'HD000001', -7, '09:00', 30,   N'Khám định kỳ',            N'Cao răng nhiều, sâu răng 26',          N'Lấy cao răng, hẹn trám răng 26', NULL, 5, N'Hoàn thành'),
+    (N'LK000003', N'HS000003', N'NV000003', N'HD000002', -6, '08:30', 40,   N'Răng hàm đau khi nhai',    N'Sâu răng 16 mặt nhai',                 N'Trám composite răng 16',         N'Paracetamol 500mg x 6 viên', NULL, N'Hoàn thành'),
+    (N'LK000004', N'HS000004', N'NV000007', N'HD000003', -5, '09:30', 60,   N'Răng khôn mọc lệch gây đau', N'Răng khôn 38 mọc lệch',              N'Nhổ răng khôn 38',               N'Amoxicillin 500mg x 15 viên', 7, N'Hoàn thành'),
+    (N'LK000005', N'HS000005', N'NV000003', NULL,        -4, '14:00', 50,   N'Tái khám niềng răng',       N'Răng di chuyển tốt',                   N'Siết dây cung, hẹn tái khám',    NULL, 3, N'Hoàn thành'),
+    (N'LK000006', N'HS000009', N'NV000002', N'HD000004', -3, '10:00', 60,   N'Đau răng 36 nhiều ngày',   N'Viêm tủy răng 36',                     N'Lấy tủy buổi 1',                 N'Ibuprofen 400mg x 10 viên', 2, N'Hoàn thành'),
+    (N'LK000007', N'HS000006', N'NV000007', N'HD000005', -2, '09:00', 45,   N'Muốn làm trắng răng',      N'Răng ố vàng nhẹ',                      N'Tẩy trắng răng bằng đèn LED',    NULL, NULL, N'Hoàn thành'),
+    (N'LK000008', N'HS000007', N'NV000008', N'HD000006', -7, '14:00', 60,   N'Mài răng làm cầu',         N'Mất răng 46, cần làm cầu răng',        N'Mài răng 45, 47 làm trụ cầu',    NULL, 6, N'Hoàn thành'),
+    (N'LK000009', N'HS000008', N'NV000003', N'HD000007', -1, '10:00', 30,   N'Răng sữa bị sâu',          N'Sâu răng sữa 75',                      N'Trám composite răng 75',         NULL, 7, N'Hoàn thành'),
+    (N'LK000010', N'HS000012', N'NV000008', N'HD000008', -6, '14:00', 90,   N'Gắn mão sứ trên Implant', N'Implant răng 36 tích hợp xương tốt', N'Gắn mão sứ Zirconia',            NULL, NULL, N'Hoàn thành'),
+    (N'LK000011', N'HS000010', N'NV000007', N'HD000009', -2, '10:00', 20,   N'Đau răng thoáng qua',      N'Chưa phát hiện bất thường',            N'Theo dõi thêm',                  NULL, NULL, N'Hoàn thành'),
+    (N'LK000012', N'HS000004', N'NV000003', NULL,         0, '08:30', NULL, N'Khám tổng quát theo lịch hẹn', NULL,                                   NULL,                              NULL, NULL, N'Đang khám')
+) AS x(maLuotKham, maHoSo, maNV, maHoaDon, lech, gio, phut, lyDoKham, chanDoan, huongDieuTri, donThuoc, taiKham, trangThai);
 
-INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, maLieuTrinh, maHoaDon, gioBatDau, gioKetThuc, lyDoKham, chanDoan,
+INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, maHoaDon, gioBatDau, gioKetThuc, lyDoKham, chanDoan,
                           huongDieuTri, donThuoc, ngayTaiKham, trangThai)
-SELECT v.maLuotKham, v.maHoSo, v.maNV, v.maLieuTrinh, v.maHoaDon, x.gioBatDau,
+SELECT v.maLuotKham, v.maHoSo, v.maNV, v.maHoaDon, x.gioBatDau,
        CASE WHEN v.phut IS NULL THEN NULL ELSE DATEADD(MINUTE, v.phut, x.gioBatDau) END,
        v.lyDoKham, v.chanDoan, v.huongDieuTri, v.donThuoc,
        CASE WHEN v.taiKham IS NULL THEN NULL ELSE DATEADD(DAY, v.taiKham, CAST(GETDATE() AS DATE)) END, v.trangThai
@@ -343,7 +315,7 @@ FROM dbo.RangDieuTri r JOIN dbo.LuotKham k ON k.maLuotKham = r.maLuotKham
 WHERE r.maBanGhi BETWEEN N'BG000002' AND N'BG000011';
 GO
 
-DROP TABLE #LichHenMau, #LieuTrinhMau, #HoaDonMau, #LuotKhamMau;
+DROP TABLE #LichHenMau, #HoaDonMau, #LuotKhamMau;
 GO
 
 PRINT N'Hoàn tất nạp dữ liệu mẫu.';

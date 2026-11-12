@@ -62,8 +62,6 @@ public class HoaDonController {
             d.tenNhaSi = lk.getMaNhanVienPhuTrach().getHoTen();
             HoaDon tam = new HoaDon(); // Hóa đơn tạm chỉ để tính tiền
             tam.setDsChiTiet(tinhDongChiTiet(lk));
-            tam.setTienGiamGia(BigDecimal.ZERO);
-            tam.setPhanTramThue(layThueVAT());
             d.tamTinh = tam.getTongTien();
             kq.add(d);
         }
@@ -87,20 +85,19 @@ public class HoaDonController {
     }
 
     // Hóa đơn tạm tính của một lượt khám
-    public HoaDon xemTruoc(String maLuotKham, BigDecimal tienGiamGia) {
-        return dungHoaDon(layLuotKhamLapDuoc(maLuotKham), "(chưa lập)", tienGiamGia, null);
+    public HoaDon xemTruoc(String maLuotKham) {
+        return dungHoaDon(layLuotKhamLapDuoc(maLuotKham), "(chưa lập)", null);
     }
 
     // Lập hóa đơn cho lượt khám đã hoàn thành
-    public HoaDon lapHoaDon(String maLuotKham, BigDecimal tienGiamGia, String ghiChu) {
+    public HoaDon lapHoaDon(String maLuotKham, String ghiChu) {
         NhanVien nguoi = TienIchController.yeuCau(nguoiDung, "lập hóa đơn", HangSo.VAI_TRO_LE_TAN, HangSo.VAI_TRO_QUAN_LY);
         LuotKham lk = layLuotKhamLapDuoc(maLuotKham);
         String ghiChuGon = TienIchController.rongThanhNull(ghiChu);
-        HoaDon hd = dungHoaDon(lk, TienIchDAO.taoMa("HD"), tienGiamGia, nguoi);
+        HoaDon hd = dungHoaDon(lk, TienIchDAO.taoMa("HD"), nguoi);
         hd.setGhiChu(ghiChuGon);
         for (ChiTietHoaDon ct : hd.getDsChiTiet()) {
             ct.setMaHoaDon(hd);
-            ct.setMaChiTiet(TienIchDAO.taoMa("CT"));
         }
         hoaDonDAO.themKemChiTiet(hd, hd.getDsChiTiet(), maLuotKham);
         TienIchController.ghiNhatKy(nguoi.getMaNV(), "Lập hóa đơn", "HoaDon", hd.getMaHoaDon(), "Lượt khám " + maLuotKham + ", tổng " + hd.getTongTien());
@@ -280,11 +277,6 @@ public class HoaDonController {
         return s.toString().trim();
     }
 
-    // Thuế VAT hiện hành
-    private BigDecimal layThueVAT() {
-        return BigDecimal.valueOf(cauHinhController.layPhanTramVAT());
-    }
-
     private static String giua(String chu) {
         int le = Math.max(0, (DO_RONG - chu.length()) / 2);
         return " ".repeat(le) + chu;
@@ -336,26 +328,17 @@ public class HoaDonController {
     }
 
     // Dựng đối tượng hóa đơn
-    private HoaDon dungHoaDon(LuotKham lk, String maHoaDon, BigDecimal tienGiamGia, NhanVien nguoiLap) {
+    private HoaDon dungHoaDon(LuotKham lk, String maHoaDon, NhanVien nguoiLap) {
         List<ChiTietHoaDon> dong = tinhDongChiTiet(lk);
         if (dong.isEmpty()) {
             throw new NghiepVuException("Lượt khám này chưa ghi dịch vụ nào nên không lập được hóa đơn");
-        }
-        BigDecimal giam = tienGiamGia == null ? BigDecimal.ZERO : tienGiamGia;
-        if (giam.signum() < 0) {
-            throw new NghiepVuException("Tiền giảm giá không được âm");
         }
         HoaDon hd = new HoaDon();
         hd.setMaHoaDon(maHoaDon);
         hd.setMaBenhNhan(lk.getMaHoSo().getMaBN());
         hd.setMaNhanVien(nguoiLap);
         hd.setNgayLap(LocalDateTime.now());
-        hd.setTienGiamGia(giam);
-        hd.setPhanTramThue(layThueVAT());
         hd.setDsChiTiet(dong);
-        if (giam.compareTo(hd.getTongTienDichVu()) > 0) {
-            throw new NghiepVuException("Giảm giá (" + dinhDangTien(giam) + ") không được vượt tổng tiền dịch vụ (" + dinhDangTien(hd.getTongTienDichVu()) + ")");
-        }
         hd.setHinhThucThanhToan(HINH_THUC.get(0));
         hd.setTrangThai(CHUA_THANH_TOAN);
         return hd;

@@ -135,8 +135,7 @@ SELECT v.* FROM (VALUES
     (N'tenPhongKham', N'Nha khoa Kim',                                   N'Tên in trên hóa đơn'),
     (N'diaChi',       N'123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh',   N'Địa chỉ phòng khám'),
     (N'soDienThoai',  N'028 3999 8888',                                  N'Số điện thoại phòng khám'),
-    (N'maSoThue',     N'0312345678',                                     N'Mã số thuế (số mẫu)'),
-    (N'phanTramVAT',  N'8',                                              N'Thuế VAT áp dụng khi lập hóa đơn (%)')
+    (N'maSoThue',     N'0312345678',                                     N'Mã số thuế (số mẫu)')
 ) AS v(tenThamSo, giaTri, moTa)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.ThamSo x WHERE x.tenThamSo = v.tenThamSo);
 
@@ -150,7 +149,6 @@ SELECT v.* FROM (VALUES
     (N'Sơ đồ răng điều trị',                         N'Lượt khám', 6),
     (N'Chỉ định tái khám',                           N'Lượt khám', 7),
     (N'In đơn thuốc',                                N'Lượt khám', 9),
-    (N'Liệu trình điều trị',                         N'Lượt khám', 10),
     (N'Lịch hẹn theo tuần',                          N'Lịch hẹn', 11),
     (N'Đặt lịch hẹn',                                N'Lịch hẹn', 12),
     (N'Danh sách chờ thanh toán',                    N'Hóa đơn', 13),
@@ -164,7 +162,7 @@ SELECT v.* FROM (VALUES
     (N'Tài khoản của tôi',                           N'Tài khoản', 21),
     (N'Tạo tài khoản & gán vai trò',                 N'Tài khoản', 22),
     (N'Danh mục (chuyên khoa, loại dịch vụ, phòng)', N'Dịch vụ', 23),
-    (N'Thông tin phòng khám & thuế',                 N'Dịch vụ', 25)
+    (N'Thông tin phòng khám',                 N'Dịch vụ', 25)
 ) AS v(tenChucNang, nhom, thuTu)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.ChucNang x WHERE x.tenChucNang = v.tenChucNang);
 
@@ -172,26 +170,26 @@ WHERE NOT EXISTS (SELECT 1 FROM dbo.ChucNang x WHERE x.tenChucNang = v.tenChucNa
 UPDATE c SET nhom = v.nhom, thuTu = v.thuTu FROM dbo.ChucNang c
 JOIN (VALUES (N'Tài khoản của tôi', N'Tài khoản', 21), (N'Tạo tài khoản & gán vai trò', N'Tài khoản', 22),
              (N'Danh mục (chuyên khoa, loại dịch vụ, phòng)', N'Dịch vụ', 23), 
-             (N'Thông tin phòng khám & thuế', N'Dịch vụ', 25)) AS v(ten, nhom, thuTu) ON v.ten = c.tenChucNang;
+             (N'Thông tin phòng khám', N'Dịch vụ', 25)) AS v(ten, nhom, thuTu) ON v.ten = c.tenChucNang;
 
 -- Quyền mặc định của 4 vai trò gốc (chỉ cấp khi vai trò đó chưa có quyền nào, để không đè lên phần đã chỉnh)
 INSERT INTO dbo.VaiTroChucNang (tenVaiTro, tenChucNang)
 SELECT q.vaiTro, q.chucNang FROM (VALUES
     (N'Quản lý', N'Tìm kiếm bệnh nhân'), (N'Quản lý', N'Thêm / cập nhật bệnh nhân'), (N'Quản lý', N'Xem hồ sơ bệnh án'),
-    (N'Quản lý', N'Dòng thời gian điều trị'), (N'Quản lý', N'Liệu trình điều trị'), (N'Quản lý', N'Lịch hẹn theo tuần'),
+    (N'Quản lý', N'Dòng thời gian điều trị'), (N'Quản lý', N'Lịch hẹn theo tuần'),
     (N'Quản lý', N'Đặt lịch hẹn'), (N'Quản lý', N'Danh sách chờ thanh toán'), (N'Quản lý', N'Lập hóa đơn'),
     (N'Quản lý', N'Thanh toán & in hóa đơn'), (N'Quản lý', N'Báo cáo doanh thu'), (N'Quản lý', N'Xem danh mục dịch vụ & giá'),
     (N'Quản lý', N'Thêm / sửa dịch vụ'), (N'Quản lý', N'Cập nhật hồ sơ nhân viên'), (N'Quản lý', N'Thời khóa biểu ca trực'),
     (N'Quản lý', N'Tạo tài khoản & gán vai trò'), (N'Quản lý', N'Danh mục (chuyên khoa, loại dịch vụ, phòng)'),
-    (N'Quản lý', N'Thông tin phòng khám & thuế'),
+    (N'Quản lý', N'Thông tin phòng khám'),
 
     (N'Nha sĩ', N'Tìm kiếm bệnh nhân'), (N'Nha sĩ', N'Xem hồ sơ bệnh án'), (N'Nha sĩ', N'Dòng thời gian điều trị'),
     (N'Nha sĩ', N'Khám & ghi nhận điều trị'), (N'Nha sĩ', N'Sơ đồ răng điều trị'), (N'Nha sĩ', N'Chỉ định tái khám'),
-    (N'Nha sĩ', N'In đơn thuốc'), (N'Nha sĩ', N'Liệu trình điều trị'),
+    (N'Nha sĩ', N'In đơn thuốc'), 
     (N'Nha sĩ', N'Lịch hẹn theo tuần'), (N'Nha sĩ', N'Xem danh mục dịch vụ & giá'), (N'Nha sĩ', N'Thời khóa biểu ca trực'),
 
     (N'Y tá', N'Tìm kiếm bệnh nhân'), (N'Y tá', N'Xem hồ sơ bệnh án'), (N'Y tá', N'Dòng thời gian điều trị'),
-    (N'Y tá', N'Liệu trình điều trị'), (N'Y tá', N'Lịch hẹn theo tuần'), (N'Y tá', N'Xem danh mục dịch vụ & giá'),
+    (N'Y tá', N'Lịch hẹn theo tuần'), (N'Y tá', N'Xem danh mục dịch vụ & giá'),
     (N'Y tá', N'Thời khóa biểu ca trực'),
 
     (N'Lễ tân', N'Tìm kiếm bệnh nhân'), (N'Lễ tân', N'Thêm / cập nhật bệnh nhân'), (N'Lễ tân', N'Lịch hẹn theo tuần'),
@@ -257,7 +255,6 @@ CREATE TABLE dbo.DichVu (
     loaiDichVu             NVARCHAR(50)  NOT NULL CONSTRAINT FK_DichVu_LoaiDichVu REFERENCES dbo.LoaiDichVu(tenLoai),
     donViTinh              NVARCHAR(20)  NULL,
     trangThaiHoatDong      BIT           NOT NULL DEFAULT 1,
-    yeuCauLieuTrinh        BIT           NOT NULL DEFAULT 0,
     lienQuanImplantCauRang BIT           NOT NULL DEFAULT 0
 );
 GO
@@ -314,8 +311,6 @@ CREATE TABLE dbo.HoaDon (
     maBN               NVARCHAR(10)  NOT NULL REFERENCES dbo.BenhNhan(maBN),
     maNhanVienLap      NVARCHAR(10)  NULL REFERENCES dbo.NhanVien(maNV),
     ngayLap            DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
-    tienGiamGia        DECIMAL(18,0) NOT NULL DEFAULT 0 CHECK (tienGiamGia >= 0),
-    phanTramThue       DECIMAL(5,2)  NOT NULL DEFAULT 8 CHECK (phanTramThue BETWEEN 0 AND 100),
     hinhThucThanhToan  NVARCHAR(20)  NOT NULL DEFAULT N'Tiền mặt'
         CHECK (hinhThucThanhToan IN (N'Tiền mặt', N'Chuyển khoản', N'Thẻ', N'Ví điện tử')),
     trangThaiThanhToan NVARCHAR(20)  NOT NULL DEFAULT N'Chưa thanh toán'
@@ -327,14 +322,14 @@ GO
 
 IF OBJECT_ID(N'dbo.ChiTietHoaDon', N'U') IS NULL
 CREATE TABLE dbo.ChiTietHoaDon (
-    maChiTiet  NVARCHAR(10)  NOT NULL PRIMARY KEY,
     maHoaDon   NVARCHAR(10)  NOT NULL REFERENCES dbo.HoaDon(maHoaDon) ON DELETE CASCADE,
     maDichVu   NVARCHAR(10)  NOT NULL REFERENCES dbo.DichVu(maDichVu),
     soLuong    INT           NOT NULL CHECK (soLuong > 0),
     donGia     DECIMAL(18,0) NOT NULL CHECK (donGia >= 0),
     giamGia    DECIMAL(18,0) NOT NULL DEFAULT 0 CHECK (giamGia >= 0),
-    soFDIRang  INT           NULL,
-    ghiChu     NVARCHAR(255) NULL
+    soFDIRang  INT           NOT NULL DEFAULT 0, -- 0 là dịch vụ không gắn răng
+    ghiChu     NVARCHAR(255) NULL,
+    PRIMARY KEY (maHoaDon, maDichVu, soFDIRang)
 );
 GO
 
@@ -363,7 +358,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHen_BenhNhan')
     CREATE INDEX IX_LichHen_BenhNhan ON dbo.LichHen(maBN);
 GO
 
--- Hậu: HoSoBenhAn, LieuTrinh, LuotKham, RangDieuTri, LuotKhamDichVu
+-- Hậu: HoSoBenhAn, LuotKham, RangDieuTri, LuotKhamDichVu
 IF OBJECT_ID(N'dbo.HoSoBenhAn', N'U') IS NULL
 CREATE TABLE dbo.HoSoBenhAn (
     maHoSo          NVARCHAR(10)  NOT NULL PRIMARY KEY,
@@ -378,30 +373,11 @@ CREATE TABLE dbo.HoSoBenhAn (
 );
 GO
 
-IF OBJECT_ID(N'dbo.LieuTrinh', N'U') IS NULL
-CREATE TABLE dbo.LieuTrinh (
-    maLieuTrinh        NVARCHAR(10)  NOT NULL PRIMARY KEY,
-    maBN               NVARCHAR(10)  NOT NULL REFERENCES dbo.BenhNhan(maBN),
-    loaiDichVu         NVARCHAR(50)  NOT NULL CONSTRAINT FK_LieuTrinh_LoaiDichVu REFERENCES dbo.LoaiDichVu(tenLoai),
-    soBuoiDuKien       INT           NOT NULL CHECK (soBuoiDuKien > 0),
-    giaiDoanHienTai    NVARCHAR(100) NOT NULL DEFAULT N'Mới bắt đầu',
-    ngayBatDau         DATE          NOT NULL DEFAULT CAST(GETDATE() AS DATE),
-    ngayDuKienKetThuc  DATE          NULL,
-    ngayKetThucThucTe  DATE          NULL,
-    tongChiPhiDuKien   DECIMAL(18,0) NULL CHECK (tongChiPhiDuKien >= 0),
-    trangThai          NVARCHAR(20)  NOT NULL DEFAULT N'Đang thực hiện'
-        CHECK (trangThai IN (N'Đang thực hiện', N'Hoàn thành', N'Đã hủy')),
-    maNhaSiPhuTrach    NVARCHAR(10)  NULL REFERENCES dbo.NhanVien(maNV),
-    ghiChu             NVARCHAR(255) NULL
-);
-GO
-
 IF OBJECT_ID(N'dbo.LuotKham', N'U') IS NULL
 CREATE TABLE dbo.LuotKham (
     maLuotKham         NVARCHAR(10)  NOT NULL PRIMARY KEY,
     maHoSo             NVARCHAR(10)  NOT NULL REFERENCES dbo.HoSoBenhAn(maHoSo),
     maNhanVienPhuTrach NVARCHAR(10)  NOT NULL REFERENCES dbo.NhanVien(maNV),
-    maLieuTrinh        NVARCHAR(10)  NULL REFERENCES dbo.LieuTrinh(maLieuTrinh),
     maHoaDon           NVARCHAR(10)  NULL REFERENCES dbo.HoaDon(maHoaDon),
     maLichHen          NVARCHAR(10)  NULL REFERENCES dbo.LichHen(maLichHen),
     gioBatDau          DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
@@ -446,92 +422,4 @@ CREATE TABLE dbo.LuotKhamDichVu (
     soLuong    INT           NOT NULL DEFAULT 1 CHECK (soLuong > 0),
     ghiChu     NVARCHAR(255) NULL
 );
-GO
-
--- Nâng cấp CSDL đã có từ bản cũ (CSDL mới tạo thì các bước dưới không làm gì)
-
--- Bỏ hai chức năng không còn dùng: gợi ý điều trị và phân quyền vai trò
-DELETE FROM dbo.ChucNang WHERE tenChucNang IN (N'Gợi ý điều trị & ước tính chi phí', N'Phân quyền vai trò');
-INSERT INTO dbo.VatLieu (tenVatLieu)
-SELECT DISTINCT r.vatLieu FROM dbo.RangDieuTri r
-WHERE r.vatLieu IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.VatLieu v WHERE v.tenVatLieu = r.vatLieu);
-GO
-
--- Giá trị cũ chưa có trong danh mục thì thêm vào danh mục, để tạo khóa ngoại không lỗi
-INSERT INTO dbo.ChuyenKhoa (tenChuyenKhoa)
-SELECT DISTINCT n.chuyenKhoa FROM dbo.NhanVien n
-WHERE n.chuyenKhoa IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.ChuyenKhoa c WHERE c.tenChuyenKhoa = n.chuyenKhoa);
-INSERT INTO dbo.LoaiDichVu (tenLoai)
-SELECT DISTINCT x.loai FROM (SELECT loaiDichVu AS loai FROM dbo.DichVu UNION SELECT loaiDichVu FROM dbo.LieuTrinh) x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.LoaiDichVu l WHERE l.tenLoai = x.loai);
-INSERT INTO dbo.Phong (tenPhong, laPhongKham)
-SELECT DISTINCT x.phong, 1 FROM (SELECT phong FROM dbo.CaTruc UNION SELECT phong FROM dbo.LichHen) x
-WHERE x.phong IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.Phong p WHERE p.tenPhong = x.phong);
-GO
-
--- Bỏ ràng buộc CHECK cũ của vai trò (tên do SQL Server tự đặt nên phải tìm theo cột)
-DECLARE @sql NVARCHAR(MAX) = N'';
-SELECT @sql += N'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(cc.parent_object_id)) + N'.' + QUOTENAME(OBJECT_NAME(cc.parent_object_id))
-             + N' DROP CONSTRAINT ' + QUOTENAME(cc.name) + N';' + CHAR(10)
-FROM sys.check_constraints cc
-JOIN sys.columns col ON col.object_id = cc.parent_object_id AND col.column_id = cc.parent_column_id
-WHERE col.name = N'vaiTro' AND OBJECT_NAME(cc.parent_object_id) IN (N'NhanVien', N'TaiKhoan');
-EXEC (@sql);
-GO
-
--- Khóa ngoại sang danh mục (chỉ thêm khi chưa có)
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_NhanVien_VaiTro')
-    ALTER TABLE dbo.NhanVien ADD CONSTRAINT FK_NhanVien_VaiTro FOREIGN KEY (vaiTro) REFERENCES dbo.VaiTro(tenVaiTro);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_NhanVien_ChuyenKhoa')
-    ALTER TABLE dbo.NhanVien ADD CONSTRAINT FK_NhanVien_ChuyenKhoa FOREIGN KEY (chuyenKhoa) REFERENCES dbo.ChuyenKhoa(tenChuyenKhoa);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_TaiKhoan_VaiTro')
-    ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT FK_TaiKhoan_VaiTro FOREIGN KEY (vaiTro) REFERENCES dbo.VaiTro(tenVaiTro);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_DichVu_LoaiDichVu')
-    ALTER TABLE dbo.DichVu ADD CONSTRAINT FK_DichVu_LoaiDichVu FOREIGN KEY (loaiDichVu) REFERENCES dbo.LoaiDichVu(tenLoai);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_CaTruc_Phong')
-    ALTER TABLE dbo.CaTruc ADD CONSTRAINT FK_CaTruc_Phong FOREIGN KEY (phong) REFERENCES dbo.Phong(tenPhong);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_LichHen_Phong')
-    ALTER TABLE dbo.LichHen ADD CONSTRAINT FK_LichHen_Phong FOREIGN KEY (phong) REFERENCES dbo.Phong(tenPhong);
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_LieuTrinh_LoaiDichVu')
-    ALTER TABLE dbo.LieuTrinh ADD CONSTRAINT FK_LieuTrinh_LoaiDichVu FOREIGN KEY (loaiDichVu) REFERENCES dbo.LoaiDichVu(tenLoai);
-GO
-
--- Bỏ cảnh báo dị ứng khỏi hồ sơ bệnh án
-IF COL_LENGTH(N'dbo.HoSoBenhAn', N'canhBaoDiUng') IS NOT NULL
-    ALTER TABLE dbo.HoSoBenhAn DROP COLUMN canhBaoDiUng;
-GO
-
--- Bỏ mặt răng khỏi sơ đồ răng: bỏ index và ràng buộc cũ, gộp bản ghi trùng (giữ bản mới nhất), rồi tạo lại index
-IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RangDieuTri_Luot_Rang_Mat_DichVu' AND object_id = OBJECT_ID(N'dbo.RangDieuTri'))
-    DROP INDEX UX_RangDieuTri_Luot_Rang_Mat_DichVu ON dbo.RangDieuTri;
-GO
-IF COL_LENGTH(N'dbo.RangDieuTri', N'matRang') IS NOT NULL
-BEGIN
-    DECLARE @sql NVARCHAR(MAX) = N'';
-    SELECT @sql += N'ALTER TABLE dbo.RangDieuTri DROP CONSTRAINT ' + QUOTENAME(cc.name) + N';' + CHAR(10)
-    FROM sys.check_constraints cc
-    JOIN sys.columns col ON col.object_id = cc.parent_object_id AND col.column_id = cc.parent_column_id
-    WHERE cc.parent_object_id = OBJECT_ID(N'dbo.RangDieuTri') AND col.name = N'matRang';
-    EXEC (@sql);
-    ALTER TABLE dbo.RangDieuTri DROP COLUMN matRang;
-END
-GO
-DELETE r FROM dbo.RangDieuTri r
-WHERE r.maBanGhi <> (SELECT TOP 1 x.maBanGhi FROM dbo.RangDieuTri x
-                     WHERE x.maLuotKham = r.maLuotKham AND x.soFDI = r.soFDI
-                       AND ((x.maDichVu IS NULL AND r.maDichVu IS NULL) OR x.maDichVu = r.maDichVu)
-                     ORDER BY x.ngayGhiNhan DESC, x.maBanGhi DESC);
-GO
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RangDieuTri_Luot_Rang_DichVu' AND object_id = OBJECT_ID(N'dbo.RangDieuTri'))
-    CREATE UNIQUE INDEX UX_RangDieuTri_Luot_Rang_DichVu ON dbo.RangDieuTri(maLuotKham, soFDI, maDichVu);
-GO
-
--- Tổng tiền hóa đơn tính từ chi tiết nên bỏ hai cột lưu sẵn
-DECLARE @sql NVARCHAR(MAX) = N'';
-SELECT @sql += N'ALTER TABLE dbo.HoaDon DROP CONSTRAINT ' + QUOTENAME(cc.name) + N';' + CHAR(10)
-FROM sys.check_constraints cc JOIN sys.columns col ON col.object_id = cc.parent_object_id AND col.column_id = cc.parent_column_id
-WHERE cc.parent_object_id = OBJECT_ID(N'dbo.HoaDon') AND col.name IN (N'tongTienTruocThue', N'tongTien');
-EXEC (@sql);
-IF COL_LENGTH(N'dbo.HoaDon', N'tongTienTruocThue') IS NOT NULL ALTER TABLE dbo.HoaDon DROP COLUMN tongTienTruocThue;
-IF COL_LENGTH(N'dbo.HoaDon', N'tongTien') IS NOT NULL ALTER TABLE dbo.HoaDon DROP COLUMN tongTien;
 GO

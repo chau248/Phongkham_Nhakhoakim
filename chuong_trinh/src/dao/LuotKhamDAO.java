@@ -7,14 +7,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import entity.HoaDon;
 import entity.LichHen;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.LuotKhamDichVu;
 
 // Truy cập bảng LuotKham và bảng LuotKhamDichVu
 public class LuotKhamDAO {
 
-    static final String SELECT = "SELECT k.maLuotKham, k.maLieuTrinh, k.maHoaDon, k.maLichHen, k.gioBatDau, k.gioKetThuc, k.lyDoKham,"
+    static final String SELECT = "SELECT k.maLuotKham, k.maHoaDon, k.maLichHen, k.gioBatDau, k.gioKetThuc, k.lyDoKham,"
             + " k.chanDoan, k.huongDieuTri, k.donThuoc, k.ngayTaiKham, k.trangThai, k.ghiChu, "
             + HoSoBenhAnDAO.COT_NOI + ", " + BenhNhanDAO.COT_NOI + ", " + NhanVienDAO.COT_NOI
             + " FROM dbo.LuotKham k JOIN dbo.HoSoBenhAn h ON h.maHoSo = k.maHoSo JOIN dbo.BenhNhan bn ON bn.maBN = h.maBN"
@@ -30,11 +29,6 @@ public class LuotKhamDAO {
     // Các lượt khám của một hồ sơ
     public List<LuotKham> layTheoHoSo(String maHoSo) {
         return TienIchDAO.layDanhSach(SELECT + " WHERE k.maHoSo = ? ORDER BY k.gioBatDau DESC", this::doc, maHoSo);
-    }
-
-    // Các lượt khám thuộc một liệu trình
-    public List<LuotKham> layTheoLieuTrinh(String maLieuTrinh) {
-        return TienIchDAO.layDanhSach(SELECT + " WHERE k.maLieuTrinh = ? AND k.trangThai <> N'Đã hủy' ORDER BY k.gioBatDau", this::doc, maLieuTrinh);
     }
 
     // Các lượt khám của một bệnh nhân
@@ -60,10 +54,10 @@ public class LuotKhamDAO {
 
     // Thêm lượt khám mới
     public void them(LuotKham lk) {
-        TienIchDAO.thucThi("INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, maLieuTrinh, maHoaDon, maLichHen, gioBatDau,"
+        TienIchDAO.thucThi("INSERT INTO dbo.LuotKham (maLuotKham, maHoSo, maNhanVienPhuTrach, maHoaDon, maLichHen, gioBatDau,"
                 + " gioKetThuc, lyDoKham, chanDoan, huongDieuTri, donThuoc, ngayTaiKham, trangThai, ghiChu)"
-                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                lk.getMaLuotKham(), lk.getMaHoSo().getMaHoSo(), lk.getMaNhanVienPhuTrach().getMaNV(), ma(lk.getMaLieuTrinh()),
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                lk.getMaLuotKham(), lk.getMaHoSo().getMaHoSo(), lk.getMaNhanVienPhuTrach().getMaNV(),
                 ma(lk.getMaHoaDon()), ma(lk.getMaLichHen()), lk.getGioBatDau(), lk.getGioKetThuc(), lk.getLyDoKham(),
                 lk.getChanDoan(), lk.getHuongDieuTri(), lk.getDonThuoc(), lk.getNgayTaiKham(), lk.getTrangThai(), lk.getGhiChu());
     }
@@ -71,14 +65,9 @@ public class LuotKhamDAO {
     // Cập nhật nội dung khám
     public void capNhat(LuotKham lk) {
         TienIchDAO.thucThi("UPDATE dbo.LuotKham SET gioKetThuc = ?, lyDoKham = ?, chanDoan = ?, huongDieuTri = ?, donThuoc = ?,"
-                + " ngayTaiKham = ?, trangThai = ?, ghiChu = ?, maLieuTrinh = ? WHERE maLuotKham = ?",
+                + " ngayTaiKham = ?, trangThai = ?, ghiChu = ? WHERE maLuotKham = ?",
                 lk.getGioKetThuc(), lk.getLyDoKham(), lk.getChanDoan(), lk.getHuongDieuTri(), lk.getDonThuoc(), lk.getNgayTaiKham(),
-                lk.getTrangThai(), lk.getGhiChu(), ma(lk.getMaLieuTrinh()), lk.getMaLuotKham());
-    }
-
-    // Gắn lượt khám vào liệu trình
-    public void ganLieuTrinh(String maLuotKham, String maLieuTrinh) {
-        TienIchDAO.thucThi("UPDATE dbo.LuotKham SET maLieuTrinh = ? WHERE maLuotKham = ?", maLieuTrinh, maLuotKham);
+                lk.getTrangThai(), lk.getGhiChu(), lk.getMaLuotKham());
     }
 
     // Gắn hóa đơn vào lượt khám chưa có hóa đơn
@@ -117,7 +106,6 @@ public class LuotKhamDAO {
         lk.setMaLuotKham(rs.getString("maLuotKham"));
         lk.setMaHoSo(HoSoBenhAnDAO.docNoi(rs));
         lk.setMaNhanVienPhuTrach(NhanVienDAO.docNoi(rs));
-        lk.setMaLieuTrinh(lieuTrinh(rs.getString("maLieuTrinh")));
         lk.setMaHoaDon(hoaDon(rs.getString("maHoaDon")));
         lk.setMaLichHen(lichHen(rs.getString("maLichHen")));
         lk.setGioBatDau(rs.getObject("gioBatDau", LocalDateTime.class));
@@ -132,11 +120,6 @@ public class LuotKhamDAO {
         return lk;
     }
 
-    // Mã của liệu trình
-    private static String ma(LieuTrinh lt) {
-        return lt == null ? null : lt.getMaLieuTrinh();
-    }
-
     private static String ma(HoaDon hd) {
         return hd == null ? null : hd.getMaHoaDon();
     }
@@ -146,14 +129,6 @@ public class LuotKhamDAO {
     }
 
     // Đối tượng chỉ có mã
-    private static LieuTrinh lieuTrinh(String ma) {
-        if (ma == null) {
-            return null;
-        }
-        LieuTrinh lt = new LieuTrinh();
-        lt.setMaLieuTrinh(ma);
-        return lt;
-    }
 
     private static HoaDon hoaDon(String ma) {
         if (ma == null) {

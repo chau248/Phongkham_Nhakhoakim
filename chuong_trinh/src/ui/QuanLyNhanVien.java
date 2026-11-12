@@ -75,11 +75,9 @@ public class QuanLyNhanVien extends JPanel {
         btnLuu.addActionListener(e -> luu());
         JButton btnXoaO = TienIch.nutPhu("Xóa ô nhập");
         btnXoaO.addActionListener(e -> xoaForm());
-        txtNgayVaoLam.setToolTipText("dd/MM/yyyy");
-        txtHanCCHN.setToolTipText("dd/MM/yyyy (bắt buộc với nha sĩ)");
 
-        JPanel form = TienIch.taoForm(new String[] {"Họ tên", "Vai trò", "Giới tính", "Số điện thoại", "Chuyên khoa", "Ngày vào làm (dd/MM/yyyy)",
-            "Số chứng chỉ hành nghề (nha sĩ)", "Hạn chứng chỉ (dd/MM/yyyy)", "Trạng thái"},
+        JPanel form = TienIch.taoForm(new String[] {"Họ tên", "Vai trò", "Giới tính", "Số điện thoại", "Chuyên khoa", "Ngày vào làm",
+            "Số chứng chỉ hành nghề (nha sĩ)", "Hạn chứng chỉ (nha sĩ)", "Trạng thái"},
                 new Component[] {txtHoTen, cmbVaiTro, cmbGioiTinh, txtSdt, cmbChuyenKhoa, txtNgayVaoLam, txtSoCCHN, txtHanCCHN, cmbTrangThai});
         TienIch.xepManHinh(this, TienIch.tieuDe("Hồ sơ nhân viên"), khuCanhBao,
                 TienIch.dong(TienIch.nhan("Tìm"), txtTim, TienIch.nhan("Vai trò"), cmbLocVaiTro, TienIch.nhan("Trạng thái"), cmbLocTrangThai, btnLoc),

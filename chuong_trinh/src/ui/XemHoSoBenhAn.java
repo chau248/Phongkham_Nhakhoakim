@@ -16,7 +16,6 @@ import controller.PhienLamViec;
 import entity.BenhNhan;
 import entity.HangSo;
 import entity.HoSoBenhAn;
-import entity.LieuTrinh;
 import entity.LuotKham;
 import entity.NhanVien;
 
@@ -34,8 +33,6 @@ public class XemHoSoBenhAn extends JPanel {
     private JTextField txtThuoc = TienIch.oNhap(40); // Thuốc đang dùng
     private JButton btnLuu = TienIch.nutChinh("Lưu thay đổi");
     private JLabel lblQuyen = new JLabel(); // Giải thích
-    private JTable tblLieuTrinh = TienIch.taoBang(new String[] {"Loại", "Số buổi", "Giai đoạn hiện tại", "Nha sĩ phụ trách", "Trạng thái", "Dự kiến kết thúc"},
-            new int[] {100, 65, 220, 150, 110, 110}, "Bệnh nhân chưa có liệu trình."); // Liệu trình của bệnh nhân
     private JTable tblLichSu = TienIch.taoBang(new String[] {"Ngày khám", "Nha sĩ", "Lý do", "Chẩn đoán", "Trạng thái"},
             new int[] {130, 150, 180, 250, 100}, "Bệnh nhân chưa có lượt khám nào."); // Lịch sử khám
     private JPanel khuNoiDung = new JPanel(); // Phần hiện sau khi chọn bệnh
@@ -80,8 +77,7 @@ public class XemHoSoBenhAn extends JPanel {
 
         TienIch.cotXuongDong(tblLichSu, 3);
         khuNoiDung.setOpaque(false);
-        TienIch.xep(khuNoiDung, 14, theYTe, TienIch.chuThuong("Liệu trình", true), TienIch.cuonBang(tblLieuTrinh, 110),
-                TienIch.chuThuong("Lịch sử khám (mới nhất trước)", true), TienIch.cuonBang(tblLichSu, 150));
+        TienIch.xep(khuNoiDung, 14, theYTe, TienIch.chuThuong("Lịch sử khám (mới nhất trước)", true), TienIch.cuonBang(tblLichSu, 150));
         khuNoiDung.setVisible(false);
 
         TienIch.xepManHinh(this, TienIch.tieuDe("Hồ sơ bệnh án"),
@@ -120,16 +116,7 @@ public class XemHoSoBenhAn extends JPanel {
         hoSoBanDau = saoChep(hoSo);
         apDungQuyenSua();
 
-                List<LieuTrinh> dsLieuTrinh = hoSoService.layLieuTrinh(bn.getMaBN());
         List<LuotKham> dsLichSu = hoSoService.layLichSuKham(hoSo.getMaHoSo());
-
-        List<String[]> dongLieuTrinh = new ArrayList<>();
-        for (LieuTrinh lt : dsLieuTrinh) {
-            dongLieuTrinh.add(new String[] {lt.getLoaiDichVu(), String.valueOf(lt.getSoBuoiDuKien()),
-                TienIch.chu(lt.getGiaiDoanHienTai()), lt.getMaNhaSiPhuTrach() == null ? "" : lt.getMaNhaSiPhuTrach().getHoTen(),
-                lt.getTrangThai(), TienIch.ngay(lt.getNgayDuKienKetThuc())});
-        }
-        TienIch.napBang(tblLieuTrinh, dongLieuTrinh);
 
         List<String[]> dongLichSu = new ArrayList<>();
         for (LuotKham lk : dsLichSu) {
