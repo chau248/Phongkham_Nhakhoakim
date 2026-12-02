@@ -85,16 +85,16 @@ public class HoaDonController {
     }
 
     // Hóa đơn tạm tính của một lượt khám
-    public HoaDon xemTruoc(String maLuotKham) {
-        return dungHoaDon(layLuotKhamLapDuoc(maLuotKham), "(chưa lập)", null);
+    public HoaDon xemTruoc(String maLuotKham, BigDecimal tienGiamGia) {
+        return dungHoaDon(layLuotKhamLapDuoc(maLuotKham), "(chưa lập)", tienGiamGia, null);
     }
 
     // Lập hóa đơn cho lượt khám đã hoàn thành
-    public HoaDon lapHoaDon(String maLuotKham, String ghiChu) {
+    public HoaDon lapHoaDon(String maLuotKham, BigDecimal tienGiamGia, String ghiChu) {
         NhanVien nguoi = TienIchController.yeuCau(nguoiDung, "lập hóa đơn", HangSo.VAI_TRO_LE_TAN, HangSo.VAI_TRO_QUAN_LY);
         LuotKham lk = layLuotKhamLapDuoc(maLuotKham);
         String ghiChuGon = TienIchController.rongThanhNull(ghiChu);
-        HoaDon hd = dungHoaDon(lk, TienIchDAO.taoMa("HD"), nguoi);
+        HoaDon hd = dungHoaDon(lk, TienIchDAO.taoMa("HD"), tienGiamGia, nguoi);
         hd.setGhiChu(ghiChuGon);
         for (ChiTietHoaDon ct : hd.getDsChiTiet()) {
             ct.setMaHoaDon(hd);
@@ -328,7 +328,7 @@ public class HoaDonController {
     }
 
     // Dựng đối tượng hóa đơn
-    private HoaDon dungHoaDon(LuotKham lk, String maHoaDon, NhanVien nguoiLap) {
+    private HoaDon dungHoaDon(LuotKham lk, String maHoaDon, BigDecimal tienGiamGia, NhanVien nguoiLap) {
         List<ChiTietHoaDon> dong = tinhDongChiTiet(lk);
         if (dong.isEmpty()) {
             throw new NghiepVuException("Lượt khám này chưa ghi dịch vụ nào nên không lập được hóa đơn");
@@ -339,9 +339,29 @@ public class HoaDonController {
         hd.setMaNhanVien(nguoiLap);
         hd.setNgayLap(LocalDateTime.now());
         hd.setDsChiTiet(dong);
+        chiaGiamGia(hd, tienGiamGia == null ? BigDecimal.ZERO : tienGiamGia);
         hd.setHinhThucThanhToan(HINH_THUC.get(0));
         hd.setTrangThai(CHUA_THANH_TOAN);
         return hd;
+    }
+
+    // Giảm giá nhập cho cả hóa đơn được chia vào các dòng theo tỷ lệ tiền gốc (dòng cuối nhận phần còn lại)
+    private void chiaGiamGia(HoaDon hd, BigDecimal giam) {
+        BigDecimal tong = hd.getTongTienDichVu();
+        if (giam.signum() < 0) {
+            throw new NghiepVuException("Tiền giảm giá không được âm");
+        }
+        if (giam.compareTo(tong) > 0) {
+            throw new NghiepVuException("Giảm giá (" + dinhDangTien(giam) + ") không được vượt tổng tiền dịch vụ (" + dinhDangTien(tong) + ")");
+        }
+        BigDecimal conLai = giam;
+        List<ChiTietHoaDon> dong = hd.getDsChiTiet();
+        for (int i = 0; i < dong.size(); i++) {
+            ChiTietHoaDon ct = dong.get(i);
+            BigDecimal phan = i == dong.size() - 1 ? conLai : giam.multiply(ct.tinhTienGoc()).divide(tong, 0, RoundingMode.DOWN);
+            ct.setGiamGia(phan);
+            conLai = conLai.subtract(phan);
+        }
     }
 
     // Các dòng chi tiết của lượt khám: dịch vụ gắn răng tính theo
