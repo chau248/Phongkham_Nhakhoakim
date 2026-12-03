@@ -153,7 +153,7 @@ public class DanhMucDichVu extends JPanel implements MainApp.LamMoiDuoc {
             }
             JButton btnLuu = TienIch.nutChinh(dichVu == null ? "Thêm dịch vụ" : "Lưu thay đổi");
             btnLuu.addActionListener(e -> luu());
-            JPanel form = TienIch.taoForm(new String[] {"Mã dịch vụ", "Tên dịch vụ", "Loại", "Giá (đồng)", "Thời gian dự kiến (phút)", "Đơn vị tính", "Mô tả", "", "", ""},
+            JPanel form = TienIch.taoForm(new String[] {"Mã dịch vụ", "Tên dịch vụ", "Loại", "Giá (đồng)", "Thời gian dự kiến (phút)", "Đơn vị tính", "Mô tả", "", ""},
                     new Component[] {TienIch.chuThuong(dichVu == null ? "(hệ thống tự sinh)" : dichVu.getMaDichVu(), false), txtTen, cmbLoai, txtGia, txtThoiGian, cmbDonVi,
                         TienIch.cuonOChu(txaMoTa), chkImplantCauRang, chkHoatDong});
             TienIch.xepManHinh(this, TienIch.tieuDe(dichVu == null ? "Thêm dịch vụ" : "Sửa dịch vụ"), TienIch.the(form, TienIch.dong(btnLuu)));
